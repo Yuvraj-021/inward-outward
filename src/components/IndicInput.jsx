@@ -18,8 +18,9 @@ const INSCRIPT = {
 
 const IndicInput = forwardRef(function IndicInput({
   multiline = false,
-  keyboardLayout = 'native',
+  keyboardLayout = 'remington',
   onKeyDown,
+  onChange,
   onMouseDown,
   onBlur,
   lang = 'mr',
@@ -31,6 +32,11 @@ const IndicInput = forwardRef(function IndicInput({
   useEffect(() => {
     pendingAt.current = -1;
   }, [keyboardLayout]);
+
+  function notifyChange(element) {
+    if (!onChange) return;
+    onChange({ target: element, currentTarget: element });
+  }
 
   function handleKeyDown(event) {
     onKeyDown?.(event);
@@ -70,11 +76,13 @@ const IndicInput = forwardRef(function IndicInput({
       event.preventDefault();
       element.setRangeText(result.text, 0, element.selectionEnd, 'end');
       pendingAt.current = result.pending ? result.text.length : -1;
+      notifyChange(element);
       return;
     }
 
     event.preventDefault();
     element.setRangeText(mapped, element.selectionStart, element.selectionEnd, 'end');
+    notifyChange(element);
   }
 
   function handleMouseDown(event) {
@@ -93,6 +101,7 @@ const IndicInput = forwardRef(function IndicInput({
       ref={ref}
       lang={lang}
       spellCheck={false}
+      onChange={onChange}
       onKeyDown={handleKeyDown}
       onMouseDown={handleMouseDown}
       onBlur={handleBlur}

@@ -1,1 +1,39 @@
-import{NotificationsNone,Search,MenuBook}from'@mui/icons-material';export default function Header(){return <header className="topbar"><div className="crumb"><span>महाराष्ट्र शासन</span><b>/</b><strong>आवक-जावक व्यवस्थापन</strong></div><div className="top-actions"><div className="searchbox"><Search fontSize="small"/><input placeholder="पत्र क्रमांक / विषय शोधा"/></div><button className="icon-btn" aria-label="सूचना"><NotificationsNone/></button><div className="avatar red">अ</div></div></header>}
+import { NotificationsNone, Search } from '@mui/icons-material';
+import { useDispatch } from 'react-redux';
+import { setActive } from '../features/uiSlice';
+import { toMarathiDigits } from '../utils/marathi';
+
+export default function Header({ user, remindersDueCount = 0 }) {
+  const dispatch = useDispatch();
+  const initial = user?.displayName ? user.displayName.charAt(0) : 'अ';
+
+  return (
+    <header className="topbar">
+      <div className="crumb">
+        <span>महाराष्ट्र शासन</span>
+        <b>/</b>
+        <strong>{user?.displayName || 'आवक-जावक व्यवस्थापन'}</strong>
+      </div>
+      <div className="top-actions">
+        <div className="searchbox">
+          <Search fontSize="small" />
+          <input placeholder="पत्र क्रमांक / विषय शोधा" />
+        </div>
+        <button
+          className="icon-btn notif-btn"
+          aria-label="स्मरणपत्र सूचना"
+          title="स्मरणपत्रे पहा"
+          onClick={() => dispatch(setActive('reminders'))}
+        >
+          <NotificationsNone />
+          {remindersDueCount > 0 && (
+            <span className="notif-dot">{toMarathiDigits(remindersDueCount)}</span>
+          )}
+        </button>
+        <div className="avatar red" title={user?.displayName || ''}>
+          {initial}
+        </div>
+      </div>
+    </header>
+  );
+}

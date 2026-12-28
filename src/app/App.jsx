@@ -1,2 +1,185 @@
-import{useEffect}from'react';import{useDispatch,useSelector}from'react-redux';import{setActive}from'../features/uiSlice';import Sidebar from'../components/Sidebar';import Header from'../components/Header';import Dashboard from'../pages/Dashboard';import Register from'../pages/Register';import Karyasan from'../pages/Karyasan';import Reports from'../pages/Reports';
-export default function App(){const active=useSelector(s=>s.ui.active);const dispatch=useDispatch();useEffect(()=>{const h=e=>dispatch(setActive(e.detail));window.addEventListener('navigate',h);return()=>window.removeEventListener('navigate',h)},[dispatch]);const titles={dashboard:'कार्यालयीन आढावा',inward:'आवक नोंदणी',karyasan:'कार्यासन व्यवस्थापन',outward:'जावक नोंदणी',pending:'प्रलंबित पत्रे',reminders:'स्मरणपत्र',reports:'अहवाल',settings:'सेटिंग्ज'};return <div className="shell"><Sidebar/><main className="main"><Header/><div className="page"><div className="page-heading"><div><div className="eyebrow">कार्यालयीन पत्रव्यवहार प्रणाली</div><h1>{titles[active]||'कार्यालयीन आढावा'}</h1><p>पत्रांची नोंद, कार्यवाही आणि प्रगती एकाच ठिकाणी व्यवस्थापित करा.</p></div><div className="date-pill">● प्रणाली कार्यरत</div></div>{active==='dashboard'?<Dashboard/>:active==='inward'||active==='outward'?<Register type={active}/>:active==='karyasan'?<Karyasan/>:active==='reports'||active==='pending'||active==='reminders'?<Reports mode={active}/>:<div className="panel">सेटिंग्ज लवकरच उपलब्ध होतील.</div>}</div><footer className="site-footer"><strong>D-soft Technology</strong><div className="footer-contact"><a href="tel:8888668502">8888668502</a><span>/</span><a href="tel:7020208078">7020208078</a><span className="footer-divider">•</span><a href="mailto:Dsofttechnology@gmail.com">Dsofttechnology@gmail.com</a></div></footer></main></div>}
+import { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { setActive, setSelectedLetterId } from '../features/uiSlice';
+import Sidebar from '../components/Sidebar';
+import Header from '../components/Header';
+import Dashboard from '../pages/Dashboard';
+import Register from '../pages/Register';
+import Karyasan from '../pages/Karyasan';
+import Reports from '../pages/Reports';
+import Login from '../pages/Login';
+import {
+  authApi,
+  clearStoredAuth,
+  correspondenceApi,
+  getStoredAuth,
+  saveStoredAuth,
+} from '../services/api';
+
+function isTabAllowed(role, tab) {
+  if (role === 'KARYASAN') {
+    return tab !== 'inward' && tab !== 'outward';
+  }
+  if (role === 'INWARD') {
+    return tab !== 'outward' && tab !== 'karyasan';
+  }
+  if (role === 'OUTWARD') {
+    return tab !== 'inward' && tab !== 'karyasan';
+  }
+  return true;
+}
+
+export default function App() {
+  const active = useSelector((s) => s.ui.active);
+  const dispatch = useDispatch();
+  const [auth, setAuth] = useState(() => getStoredAuth());
+  const [verifying, setVerifying] = useState(() => Boolean(getStoredAuth()));
+  const [remindersDueCount, setRemindersDueCount] = useState(0);
+
+  const user = auth?.user || null;
+
+  const refreshRemindersCount = useCallback(async () => {
+    if (!getStoredAuth()) {
+      setRemindersDueCount(0);
+      return;
+    }
+    try {
+      const list = await correspondenceApi.reminders();
+      const due = Array.isArray(list)
+        ? list.filter((r) => r.urgency === 'TODAY' || r.urgency === 'OVERDUE').length
+        : 0;
+      setRemindersDueCount(due);
+    } catch {
+      setRemindersDueCount(0);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!auth?.token) {
+      setVerifying(false);
+      return;
+    }
+    authApi
+      .me()
+      .then((freshUser) => {
+        const next = { token: auth.token, user: freshUser };
+        saveStoredAuth(next);
+        setAuth(next);
+        if (!isTabAllowed(freshUser.role, active)) {
+          dispatch(setActive('dashboard'));
+        }
+      })
+      .catch(() => {
+        clearStoredAuth();
+        setAuth(null);
+      })
+      .finally(() => setVerifying(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      refreshRemindersCount();
+    }
+  }, [user, active, refreshRemindersCount]);
+
+  useEffect(() => {
+    const handler = (event) => {
+      const target = event.detail;
+      if (!user || isTabAllowed(user.role, target)) {
+        dispatch(setActive(target));
+      }
+    };
+    window.addEventListener('navigate', handler);
+    return () => window.removeEventListener('navigate', handler);
+  }, [dispatch, user]);
+
+  function handleLoginSuccess(loginResponse) {
+    saveStoredAuth(loginResponse);
+    setAuth(loginResponse);
+    dispatch(setSelectedLetterId(null));
+    dispatch(setActive('dashboard'));
+  }
+
+  async function handleLogout() {
+    try {
+      await authApi.logout();
+    } catch {
+      // Clear local session even if server is already restarted
+    }
+    clearStoredAuth();
+    setAuth(null);
+    setRemindersDueCount(0);
+    dispatch(setSelectedLetterId(null));
+    dispatch(setActive('dashboard'));
+  }
+
+  if (verifying) {
+    return (
+      <div className="login-loading">
+        <span>प्रणाली सुरू होत आहे…</span>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Login onLoginSuccess={handleLoginSuccess} />;
+  }
+
+  const effectiveTab = isTabAllowed(user.role, active) ? active : 'dashboard';
+
+  const titles = {
+    dashboard: user.role === 'KARYASAN' ? `${user.karyasan} आढावा` : 'कार्यालयीन आढावा',
+    inward: 'आवक नोंदणी',
+    karyasan: `${user.karyasan || 'कार्यासन'} रजिस्टर`,
+    outward: 'जावक नोंदणी',
+    pending: 'प्रलंबित पत्रे',
+    reminders: 'स्मरणपत्र',
+    reports: 'अहवाल',
+    settings: 'सेटिंग्ज',
+  };
+
+  return (
+    <div className="shell">
+      <Sidebar user={user} onLogout={handleLogout} remindersDueCount={remindersDueCount} />
+      <main className="main">
+        <Header user={user} remindersDueCount={remindersDueCount} />
+        <div className="page">
+          <div className="page-heading">
+            <div>
+              <div className="eyebrow">कार्यालयीन पत्रव्यवहार प्रणाली</div>
+              <h1>{titles[effectiveTab] || 'कार्यालयीन आढावा'}</h1>
+              <p>पत्रांची नोंद, कार्यवाही आणि प्रगती एकाच ठिकाणी व्यवस्थापित करा.</p>
+            </div>
+            <div className="date-pill">● प्रणाली कार्यरत</div>
+          </div>
+
+          {effectiveTab === 'dashboard' ? (
+            <Dashboard user={user} onRemindersChange={refreshRemindersCount} />
+          ) : effectiveTab === 'inward' || effectiveTab === 'outward' ? (
+            <Register type={effectiveTab} />
+          ) : effectiveTab === 'karyasan' ? (
+            <Karyasan user={user} onRemindersChange={refreshRemindersCount} />
+          ) : effectiveTab === 'reports' ||
+            effectiveTab === 'pending' ||
+            effectiveTab === 'reminders' ? (
+            <Reports mode={effectiveTab} user={user} />
+          ) : (
+            <div className="panel">सेटिंग्ज लवकरच उपलब्ध होतील.</div>
+          )}
+        </div>
+
+        <footer className="site-footer">
+          <strong>D-soft Technology</strong>
+          <div className="footer-contact">
+            <a href="tel:8888668502">8888668502</a>
+            <span>/</span>
+            <a href="tel:7020208078">7020208078</a>
+            <span className="footer-divider">•</span>
+            <a href="mailto:Dsofttechnology@gmail.com">Dsofttechnology@gmail.com</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+  );
+}
