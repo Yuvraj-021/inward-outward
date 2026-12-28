@@ -7,6 +7,7 @@ import Dashboard from '../pages/Dashboard';
 import Register from '../pages/Register';
 import Karyasan from '../pages/Karyasan';
 import Reports from '../pages/Reports';
+import SuperAdmin from '../pages/SuperAdmin';
 import Login from '../pages/Login';
 import {
   authApi,
@@ -15,8 +16,15 @@ import {
   getStoredAuth,
   saveStoredAuth,
 } from '../services/api';
+import { toMarathiDigits } from '../utils/marathi';
 
 function isTabAllowed(role, tab) {
+  if (role === 'SUPER_ADMIN') {
+    return true;
+  }
+  if (tab === 'admin') {
+    return false;
+  }
   if (role === 'KARYASAN') {
     return tab !== 'inward' && tab !== 'outward';
   }
@@ -98,14 +106,14 @@ export default function App() {
     saveStoredAuth(loginResponse);
     setAuth(loginResponse);
     dispatch(setSelectedLetterId(null));
-    dispatch(setActive('dashboard'));
+    dispatch(setActive(loginResponse.user?.role === 'SUPER_ADMIN' ? 'admin' : 'dashboard'));
   }
 
   async function handleLogout() {
     try {
       await authApi.logout();
     } catch {
-      // Clear local session even if server is already restarted
+      // Clear local session even if server restarted
     }
     clearStoredAuth();
     setAuth(null);
@@ -130,11 +138,12 @@ export default function App() {
 
   const titles = {
     dashboard: user.role === 'KARYASAN' ? `${user.karyasan} आढावा` : 'कार्यालयीन आढावा',
-    inward: 'आवक नोंदणी',
+    admin: 'सुपर अॅडमिन पॅनेल',
+    inward: 'आवक नोंदवही',
     karyasan: `${user.karyasan || 'कार्यासन'} रजिस्टर`,
-    outward: 'जावक नोंदणी',
-    pending: 'प्रलंबित पत्रे',
-    reminders: 'स्मरणपत्र',
+    outward: 'जावक नोंदवही',
+    pending: 'प्रलंबित यादी',
+    reminders: 'स्मरणपत्र यादी',
     reports: 'अहवाल',
     settings: 'सेटिंग्ज',
   };
@@ -147,7 +156,9 @@ export default function App() {
         <div className="page">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">कार्यालयीन पत्रव्यवहार प्रणाली</div>
+              <div className="eyebrow">
+                {user.officeName} · {user.regionName} · वर्ष {toMarathiDigits(user.activeYear)}
+              </div>
               <h1>{titles[effectiveTab] || 'कार्यालयीन आढावा'}</h1>
               <p>पत्रांची नोंद, कार्यवाही आणि प्रगती एकाच ठिकाणी व्यवस्थापित करा.</p>
             </div>
@@ -156,6 +167,8 @@ export default function App() {
 
           {effectiveTab === 'dashboard' ? (
             <Dashboard user={user} onRemindersChange={refreshRemindersCount} />
+          ) : effectiveTab === 'admin' ? (
+            <SuperAdmin user={user} />
           ) : effectiveTab === 'inward' || effectiveTab === 'outward' ? (
             <Register type={effectiveTab} />
           ) : effectiveTab === 'karyasan' ? (

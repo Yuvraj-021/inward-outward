@@ -47,14 +47,43 @@ export async function api(path, options = {}) {
 }
 
 export const authApi = {
-  users: () => api('/auth/users'),
-  login: (username, password) =>
+  regions: () => api('/auth/regions'),
+  users: (regionId) => {
+    const search = new URLSearchParams();
+    if (regionId) search.set('regionId', regionId);
+    const qs = search.toString();
+    return api(`/auth/users${qs ? `?${qs}` : ''}`);
+  },
+  login: (username, password, regionId) =>
     api('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username, password, regionId }),
     }),
   me: () => api('/auth/me'),
   logout: () => api('/auth/logout', { method: 'POST' }),
+};
+
+export const adminApi = {
+  regions: () => api('/admin/regions'),
+  createRegion: (body) =>
+    api('/admin/regions', { method: 'POST', body: JSON.stringify(body) }),
+  createYear: (body) =>
+    api('/admin/years', { method: 'POST', body: JSON.stringify(body) }),
+  activateYear: (regionId, year) =>
+    api(`/admin/regions/${encodeURIComponent(regionId)}/activate-year/${year}`, {
+      method: 'POST',
+    }),
+  users: () => api('/admin/users'),
+  upsertUser: (body) =>
+    api('/admin/users', { method: 'POST', body: JSON.stringify(body) }),
+  summary: () => api('/admin/summary'),
+  backup: ({ period, regionId, year, month }) => {
+    const search = new URLSearchParams({ period });
+    if (regionId) search.set('regionId', regionId);
+    if (year) search.set('year', String(year));
+    if (month) search.set('month', String(month));
+    return api(`/admin/backup?${search.toString()}`);
+  },
 };
 
 export const correspondenceApi = {

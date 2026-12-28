@@ -86,6 +86,12 @@ export default function Reports({ mode, user }) {
 
   return (
     <section className="panel report-panel">
+      <div className="print-official-header print-only">
+        <h2>{user?.officeName || 'आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य'}</h2>
+        <p>
+          {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2026)} · {title}
+        </p>
+      </div>
       <div className="panel-head">
         <div>
           <h2>{title}</h2>

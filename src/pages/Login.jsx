@@ -1,8 +1,20 @@
 import { useEffect, useState } from 'react';
 import { authApi } from '../services/api';
+import { toMarathiDigits } from '../utils/marathi';
 import departmentLogo from '../../logo.jpg';
 
+const DEFAULT_REGIONS = [
+  {
+    id: 'nashik',
+    officeName: 'आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य',
+    regionName: 'नाशिक',
+    activeYear: 2026,
+    years: [2026],
+  },
+];
+
 const DEFAULT_USERS = [
+  { username: 'superadmin', role: 'SUPER_ADMIN', displayName: 'सुपर अॅडमिन (Super Admin)', karyasan: null },
   { username: 'inward', role: 'INWARD', displayName: 'आवक विभाग (Inward)', karyasan: null },
   { username: 'outward', role: 'OUTWARD', displayName: 'जावक विभाग (Outward)', karyasan: null },
   { username: 'karyasan1', role: 'KARYASAN', displayName: 'कार्यासन क्र. १', karyasan: 'कार्यासन क्र. १' },
@@ -132,6 +144,8 @@ function WarliArtwork() {
 }
 
 export default function Login({ onLoginSuccess }) {
+  const [regions, setRegions] = useState(DEFAULT_REGIONS);
+  const [selectedRegionId, setSelectedRegionId] = useState(DEFAULT_REGIONS[0].id);
   const [users, setUsers] = useState(DEFAULT_USERS);
   const [selectedUser, setSelectedUser] = useState('inward');
   const [username, setUsername] = useState('inward');
@@ -140,18 +154,37 @@ export default function Login({ onLoginSuccess }) {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const currentRegion = regions.find((r) => r.id === selectedRegionId) || regions[0];
+
   useEffect(() => {
     authApi
-      .users()
+      .regions()
+      .then((list) => {
+        if (Array.isArray(list) && list.length) {
+          setRegions(list);
+          setSelectedRegionId(list[0].id);
+        }
+      })
+      .catch(() => {
+        // Keep default region fallback when backend isn't reachable yet
+      });
+  }, []);
+
+  useEffect(() => {
+    authApi
+      .users(selectedRegionId)
       .then((list) => {
         if (Array.isArray(list) && list.length) {
           setUsers(list);
+          const preferred = list.find((u) => u.username === 'inward') || list[0];
+          setSelectedUser(preferred.username);
+          setUsername(preferred.username);
         }
       })
       .catch(() => {
         // Keep default user list when backend isn't reachable yet
       });
-  }, []);
+  }, [selectedRegionId]);
 
   function handleSelectUser(event) {
     const nextUsername = event.target.value;
@@ -165,7 +198,7 @@ export default function Login({ onLoginSuccess }) {
     setError('');
     setSubmitting(true);
     try {
-      const response = await authApi.login(username.trim(), password);
+      const response = await authApi.login(username.trim(), password, selectedRegionId);
       onLoginSuccess(response);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'लॉगिन अयशस्वी झाले.');
@@ -178,10 +211,10 @@ export default function Login({ onLoginSuccess }) {
     <div className="login-shell">
       <header className="login-topbar">
         <div className="login-brand">
-          <img src={departmentLogo} alt="आदिवासी विकास आयुक्तालय" className="login-logo" />
+          <img src={departmentLogo} alt={currentRegion.officeName} className="login-logo" />
           <div>
-            <strong>आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य</strong>
-            <span>नाशिक</span>
+            <strong>{currentRegion.officeName}</strong>
+            <span>{currentRegion.regionName} · वर्ष {toMarathiDigits(currentRegion.activeYear)}</span>
           </div>
         </div>
       </header>
@@ -202,6 +235,36 @@ export default function Login({ onLoginSuccess }) {
             <p className="login-subtitle">पुढे जाण्यासाठी आपला वापरकर्ता निवडा आणि नोंदणीकृत पासवर्ड वापरा.</p>
 
             <form onSubmit={handleSubmit}>
+              <div className="login-region-year-row">
+                <label className="login-field">
+                  क्षेत्र / कार्यालय
+                  <select
+                    value={selectedRegionId}
+                    onChange={(e) => {
+                      setSelectedRegionId(e.target.value);
+                      setError('');
+                    }}
+                  >
+                    {regions.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.regionName} — {r.officeName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="login-field login-year-field">
+                  वर्ष
+                  <input
+                    type="text"
+                    readOnly
+                    className="readonly-field"
+                    value={toMarathiDigits(currentRegion.activeYear)}
+                    aria-readonly="true"
+                  />
+                </label>
+              </div>
+
               <label className="login-field">
                 वापरकर्ता निवडा
                 <select value={selectedUser} onChange={handleSelectUser}>
@@ -267,7 +330,7 @@ export default function Login({ onLoginSuccess }) {
       </main>
 
       <footer className="login-footer">
-        <span>© आदिवासी विकास आयुक्तालय, नाशिक</span>
+        <span>© {currentRegion.officeName}, {currentRegion.regionName}</span>
         <div className="login-footer-links">
           <span>मदत</span>
           <span>गोपनीयता धोरण</span>

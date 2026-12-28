@@ -10,9 +10,11 @@ export default function Header({ user, remindersDueCount = 0 }) {
   return (
     <header className="topbar">
       <div className="crumb">
-        <span>महाराष्ट्र शासन</span>
+        <span>{user?.officeName || 'महाराष्ट्र शासन'}</span>
         <b>/</b>
-        <strong>{user?.displayName || 'आवक-जावक व्यवस्थापन'}</strong>
+        <span>{user?.regionName || 'नाशिक'}</span>
+        <b>/</b>
+        <strong>वर्ष {toMarathiDigits(user?.activeYear || 2026)}</strong>
       </div>
       <div className="top-actions">
         <div className="searchbox">

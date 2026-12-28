@@ -199,9 +199,11 @@ export default function Karyasan({ user, onRemindersChange }) {
       {selectedLetter ? (
         <section className="panel karyasan-register-panel">
           <div className="karyasan-reg-banner">
-            <img src={departmentLogo} alt="महाराष्ट्र शासन" className="karyasan-reg-logo" />
+            <img src={departmentLogo} alt={user?.officeName || 'महाराष्ट्र शासन'} className="karyasan-reg-logo" />
             <div>
-              <div className="karyasan-reg-org">आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य, नाशिक</div>
+              <div className="karyasan-reg-org">
+                {user?.officeName || 'आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य'}, {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2026)}
+              </div>
               <h2>{user?.karyasan || selectedLetter.karyasan} रजिस्टर</h2>
             </div>
             <span className="tag">
