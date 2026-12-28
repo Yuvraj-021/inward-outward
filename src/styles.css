@@ -52,3 +52,8 @@ td{font-size:13px}
 :root{font-family:Mangal,'Noto Sans Devanagari',sans-serif}
 .form-grid input,.form-grid select,.form-grid textarea,.filters input,.filters select,.compact-select,.searchbox input,.btn{font-family:Mangal,'Noto Sans Devanagari',sans-serif}
 @media(max-width:760px){.brand-logo{width:46px;height:46px}.brand{justify-content:center}.sidebar .nav-item:not(.selected){display:flex}.topbar{padding:0 10px}.crumb{display:none}.top-actions{flex:1;min-width:0;gap:10px}.searchbox{flex:1;min-width:0}.searchbox input{width:100%;min-width:0}.panel{padding:18px}.page-heading h1{font-size:24px}.page-heading p,.panel-head p{font-size:13px}}
+.indic-input-mode{margin:-2px 0 18px;padding:12px 14px;border:1px solid #e8e8eb;border-radius:8px;background:#fafafa}
+.indic-input-mode label{display:flex;align-items:center;gap:9px;color:#333;font-size:14px;font-weight:600;cursor:pointer}
+.indic-input-mode input{width:17px;height:17px;margin:0;accent-color:#DB0011}
+.indic-input-mode p{margin:5px 0 0 26px;color:#666;font-size:12px;line-height:1.5}
+@media(max-width:480px){.indic-input-mode{padding:10px}.indic-input-mode label{align-items:flex-start;font-size:13px}.indic-input-mode p{margin-left:26px}}

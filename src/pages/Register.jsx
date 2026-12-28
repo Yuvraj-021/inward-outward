@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Save, RestartAlt } from '@mui/icons-material';
 import { correspondenceApi } from '../services/api';
+import IndicInput from '../components/IndicInput';
 
 const marathiDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
 const officeNumbers = Array.from({ length: 10 }, (_, index) => index + 1);
@@ -53,6 +54,7 @@ export default function Register({ type }) {
   const [senderOptions, setSenderOptions] = useState(defaultSenderOptions);
   const [karyasanOptions, setKaryasanOptions] = useState(defaultKaryasanOptions);
   const [upkaryasanOptions, setUpkaryasanOptions] = useState([]);
+  const [inscriptEnabled, setInscriptEnabled] = useState(false);
   const formElement = useRef(null);
   const optionInputs = useRef({});
   const inward = type === 'inward';
@@ -195,6 +197,17 @@ export default function Register({ type }) {
         <span className="tag">{inward ? 'INWARD' : 'OUTWARD'}</span>
       </div>
       <form ref={formElement} onSubmit={save}>
+        <div className="indic-input-mode">
+          <label>
+            <input
+              type="checkbox"
+              checked={inscriptEnabled}
+              onChange={(event) => setInscriptEnabled(event.target.checked)}
+            />
+            मराठी कीबोर्ड मॅपिंग (English US → INSCRIPT)
+          </label>
+          <p>हे मॅपिंग वापरण्यासाठी keyboard English (US) ठेवा. ISM किंवा OS कडून आधीच मराठी अक्षरे येत असल्यास बंद ठेवा.</p>
+        </div>
         <div className="form-grid">
           <label>
             पत्र क्रमांक <em>*</em>
@@ -223,8 +236,8 @@ export default function Register({ type }) {
                 {senderOptions.map((option) => <option key={option} value={option}>{option}</option>)}
               </select>
               <div className="add-option-row">
-                <input
-                  lang="mr"
+                <IndicInput
+                  inscriptEnabled={inscriptEnabled}
                   name="newSenderOption"
                   aria-label="नवीन पत्र पाठवणारे कार्यालय"
                   ref={(element) => { optionInputs.current.sender = element; }}
@@ -237,8 +250,8 @@ export default function Register({ type }) {
           ) : (
             <label>
               पत्र कोणाकडे पाठविले <em>*</em>
-              <input
-                lang="mr"
+              <IndicInput
+                inscriptEnabled={inscriptEnabled}
                 name="sender"
                 defaultValue={form.sender}
                 required
@@ -263,8 +276,8 @@ export default function Register({ type }) {
               {karyasanOptions.map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
             <div className="add-option-row">
-              <input
-                lang="mr"
+              <IndicInput
+                inscriptEnabled={inscriptEnabled}
                 name="newKaryasanOption"
                 aria-label="नवीन कार्यासन"
                 ref={(element) => { optionInputs.current.karyasan = element; }}
@@ -281,8 +294,8 @@ export default function Register({ type }) {
               {subOfficeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
             <div className="add-option-row">
-              <input
-                lang="mr"
+              <IndicInput
+                inscriptEnabled={inscriptEnabled}
                 name="newUpkaryasanOption"
                 aria-label="नवीन उपकार्यासन"
                 ref={(element) => { optionInputs.current.upkaryasan = element; }}
@@ -295,8 +308,8 @@ export default function Register({ type }) {
           </div>
           <label className="full">
             विषय <em>*</em>
-            <input
-              lang="mr"
+            <IndicInput
+              inscriptEnabled={inscriptEnabled}
               name="subject"
               defaultValue={form.subject}
               required
@@ -306,8 +319,9 @@ export default function Register({ type }) {
           </label>
           <label className="full">
             तपशील / शेरे
-            <textarea
-              lang="mr"
+            <IndicInput
+              inscriptEnabled={inscriptEnabled}
+              multiline
               name="details"
               defaultValue={form.details}
               rows="4"
