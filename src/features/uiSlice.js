@@ -1,0 +1,1 @@
+import{createSlice}from'@reduxjs/toolkit';const slice=createSlice({name:'ui',initialState:{active:'dashboard',notice:''},reducers:{setActive:(s,a)=>{s.active=a.payload},setNotice:(s,a)=>{s.notice=a.payload}}});export const{setActive,setNotice}=slice.actions;export default slice.reducer;
