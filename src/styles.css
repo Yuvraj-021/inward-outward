@@ -49,4 +49,6 @@ td{font-size:13px}
 .form-grid .add-option-row input{height:40px;min-height:40px;min-width:0;flex:1;padding:0 10px;font-size:13px}
 .btn.add-option{flex:0 0 auto;min-height:40px;padding:7px 10px;font-size:12px;white-space:nowrap}
 .form-field select:disabled,.add-option-row input:disabled,.btn:disabled{background:#f4f4f5;color:#777;cursor:not-allowed}
+:root{font-family:Mangal,'Noto Sans Devanagari',sans-serif}
+.form-grid input,.form-grid select,.form-grid textarea,.filters input,.filters select,.compact-select,.searchbox input,.btn{font-family:Mangal,'Noto Sans Devanagari',sans-serif}
 @media(max-width:760px){.brand-logo{width:46px;height:46px}.brand{justify-content:center}.sidebar .nav-item:not(.selected){display:flex}.topbar{padding:0 10px}.crumb{display:none}.top-actions{flex:1;min-width:0;gap:10px}.searchbox{flex:1;min-width:0}.searchbox input{width:100%;min-width:0}.panel{padding:18px}.page-heading h1{font-size:24px}.page-heading p,.panel-head p{font-size:13px}}
