@@ -33,6 +33,7 @@ const IndicInput = forwardRef(function IndicInput({
       || event.metaKey
       || event.altKey
       || event.isComposing
+      || event.keyCode === 229
       || event.key.length !== 1
       || event.key.charCodeAt(0) > 127
     ) {
@@ -48,7 +49,6 @@ const IndicInput = forwardRef(function IndicInput({
     event.preventDefault();
     const element = event.currentTarget;
     element.setRangeText(mapped, element.selectionStart, element.selectionEnd, 'end');
-    element.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   return <Tag {...props} ref={ref} lang={lang} onKeyDown={handleKeyDown} />;
