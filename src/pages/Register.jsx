@@ -54,7 +54,7 @@ export default function Register({ type }) {
   const [senderOptions, setSenderOptions] = useState(defaultSenderOptions);
   const [karyasanOptions, setKaryasanOptions] = useState(defaultKaryasanOptions);
   const [upkaryasanOptions, setUpkaryasanOptions] = useState([]);
-  const [inscriptEnabled, setInscriptEnabled] = useState(false);
+  const [keyboardLayout, setKeyboardLayout] = useState('native');
   const formElement = useRef(null);
   const optionInputs = useRef({});
   const inward = type === 'inward';
@@ -198,15 +198,21 @@ export default function Register({ type }) {
       </div>
       <form ref={formElement} onSubmit={save}>
         <div className="indic-input-mode">
-          <label>
-            <input
-              type="checkbox"
-              checked={inscriptEnabled}
-              onChange={(event) => setInscriptEnabled(event.target.checked)}
-            />
-            मराठी कीबोर्ड मॅपिंग (English US → INSCRIPT)
-          </label>
-          <p>हे मॅपिंग वापरण्यासाठी keyboard English (US) ठेवा. ISM किंवा OS कडून आधीच मराठी अक्षरे येत असल्यास बंद ठेवा.</p>
+          <label htmlFor="keyboardLayout">मराठी टायपिंग कीबोर्ड मॅपिंग</label>
+          <select
+            id="keyboardLayout"
+            value={keyboardLayout}
+            onChange={(event) => setKeyboardLayout(event.target.value)}
+          >
+            <option value="native">OS / ISM Unicode इनपुट</option>
+            <option value="inscript">INSCRIPT (English US keys)</option>
+            <option value="remington">Remington / Kruti Dev Typewriter</option>
+          </select>
+          <p>
+            {keyboardLayout === 'native'
+              ? 'ISM किंवा OS स्वतः मराठी अक्षरे देत असल्यास हा पर्याय वापरा.'
+              : 'निवडलेल्या मॅपिंगसाठी keyboard English (US) ठेवा.'}
+          </p>
         </div>
         <div className="form-grid">
           <label>
@@ -237,7 +243,7 @@ export default function Register({ type }) {
               </select>
               <div className="add-option-row">
                 <IndicInput
-                  inscriptEnabled={inscriptEnabled}
+                  keyboardLayout={keyboardLayout}
                   name="newSenderOption"
                   aria-label="नवीन पत्र पाठवणारे कार्यालय"
                   ref={(element) => { optionInputs.current.sender = element; }}
@@ -251,7 +257,7 @@ export default function Register({ type }) {
             <label>
               पत्र कोणाकडे पाठविले <em>*</em>
               <IndicInput
-                inscriptEnabled={inscriptEnabled}
+                keyboardLayout={keyboardLayout}
                 name="sender"
                 defaultValue={form.sender}
                 required
@@ -277,7 +283,7 @@ export default function Register({ type }) {
             </select>
             <div className="add-option-row">
               <IndicInput
-                inscriptEnabled={inscriptEnabled}
+                keyboardLayout={keyboardLayout}
                 name="newKaryasanOption"
                 aria-label="नवीन कार्यासन"
                 ref={(element) => { optionInputs.current.karyasan = element; }}
@@ -295,7 +301,7 @@ export default function Register({ type }) {
             </select>
             <div className="add-option-row">
               <IndicInput
-                inscriptEnabled={inscriptEnabled}
+                keyboardLayout={keyboardLayout}
                 name="newUpkaryasanOption"
                 aria-label="नवीन उपकार्यासन"
                 ref={(element) => { optionInputs.current.upkaryasan = element; }}
@@ -309,7 +315,7 @@ export default function Register({ type }) {
           <label className="full">
             विषय <em>*</em>
             <IndicInput
-              inscriptEnabled={inscriptEnabled}
+              keyboardLayout={keyboardLayout}
               name="subject"
               defaultValue={form.subject}
               required
@@ -320,7 +326,7 @@ export default function Register({ type }) {
           <label className="full">
             तपशील / शेरे
             <IndicInput
-              inscriptEnabled={inscriptEnabled}
+              keyboardLayout={keyboardLayout}
               multiline
               name="details"
               defaultValue={form.details}

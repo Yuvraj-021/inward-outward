@@ -1,4 +1,5 @@
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useRef } from 'react';
+import { typeKey } from './remington';
 
 const INSCRIPT = {
   '!': 'ऍ', '@': 'ॅ', '#': '्र', '$': 'र्', '%': 'ज्ञ', '^': 'त्र',
@@ -17,41 +18,86 @@ const INSCRIPT = {
 
 const IndicInput = forwardRef(function IndicInput({
   multiline = false,
-  inscriptEnabled = false,
+  keyboardLayout = 'native',
   onKeyDown,
+  onMouseDown,
+  onBlur,
   lang = 'mr',
   ...props
 }, ref) {
+  const pendingAt = useRef(-1);
   const Tag = multiline ? 'textarea' : 'input';
+
+  useEffect(() => {
+    pendingAt.current = -1;
+  }, [keyboardLayout]);
 
   function handleKeyDown(event) {
     onKeyDown?.(event);
-    if (
-      event.defaultPrevented
-      || !inscriptEnabled
-      || event.ctrlKey
-      || event.metaKey
-      || event.altKey
-      || event.isComposing
-      || event.keyCode === 229
-      || event.key.length !== 1
-      || event.key.charCodeAt(0) > 127
-    ) {
+    if (event.defaultPrevented || keyboardLayout === 'native') return;
+
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.keyCode === 229) {
+      pendingAt.current = -1;
+      return;
+    }
+
+    if (event.key.length !== 1) {
+      if (event.key !== 'Shift' && event.key !== 'CapsLock') pendingAt.current = -1;
       return;
     }
 
     const key = /^[a-z]$/i.test(event.key)
       ? (event.shiftKey ? event.key.toUpperCase() : event.key.toLowerCase())
       : event.key;
-    const mapped = INSCRIPT[key];
-    if (!mapped) return;
+    const element = event.currentTarget;
+    let mapped;
+
+    if (keyboardLayout === 'inscript') {
+      mapped = INSCRIPT[key];
+      if (!mapped) return;
+    } else {
+      const start = element.selectionStart;
+      const result = typeKey(
+        element.value.slice(0, start),
+        key,
+        pendingAt.current === start,
+      );
+      if (!result) {
+        pendingAt.current = -1;
+        return;
+      }
+
+      event.preventDefault();
+      element.setRangeText(result.text, 0, element.selectionEnd, 'end');
+      pendingAt.current = result.pending ? result.text.length : -1;
+      return;
+    }
 
     event.preventDefault();
-    const element = event.currentTarget;
     element.setRangeText(mapped, element.selectionStart, element.selectionEnd, 'end');
   }
 
-  return <Tag {...props} ref={ref} lang={lang} onKeyDown={handleKeyDown} />;
+  function handleMouseDown(event) {
+    pendingAt.current = -1;
+    onMouseDown?.(event);
+  }
+
+  function handleBlur(event) {
+    pendingAt.current = -1;
+    onBlur?.(event);
+  }
+
+  return (
+    <Tag
+      {...props}
+      ref={ref}
+      lang={lang}
+      spellCheck={false}
+      onKeyDown={handleKeyDown}
+      onMouseDown={handleMouseDown}
+      onBlur={handleBlur}
+    />
+  );
 });
 
 export default IndicInput;
