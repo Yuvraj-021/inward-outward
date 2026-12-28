@@ -5,7 +5,48 @@
 .site-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e9e9eb;background:#fff;padding:16px 34px;color:#666;font-size:11px}.site-footer strong{color:#333;font-size:12px}.footer-contact{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.footer-contact a{color:#666;text-decoration:none}.footer-contact a:hover{color:#DB0011;text-decoration:underline}.footer-divider{color:#bbb}
 @media(max-width:760px){.site-footer{align-items:flex-start;flex-direction:column;padding:14px}.footer-contact{gap:6px}}
 @media print{.site-footer{display:none}}
-.main{display:flex;flex-direction:column}.page{flex:1;width:100%}
+.main{display:flex;flex-direction:column;min-width:0}.page{flex:1;width:100%;min-width:0}
 @media(max-width:480px){.site-footer{gap:8px}.footer-contact{align-items:flex-start;flex-direction:column;gap:4px}.footer-contact>span{display:none}}
 .form-grid input,.form-grid select,.filters input,.filters select,.compact-select{height:44px;min-height:44px;padding:0 12px}
 .form-grid textarea{min-height:116px;padding:11px 12px}
+.brand-logo{width:58px;height:58px;object-fit:contain;flex:0 0 auto;border-radius:8px}
+.brand{gap:11px}
+.brand b{font-size:15px;line-height:1.35}
+.brand small{font-size:12px}
+.nav-label{font-size:12px}
+.nav-item{font-size:14px}
+body{font-size:15px;line-height:1.55}
+.topbar{min-height:72px}
+.crumb{font-size:14px}
+.searchbox input{font-size:14px}
+.page{padding-top:34px}
+.eyebrow{font-size:13px}
+.page-heading h1{font-size:29px;line-height:1.3}
+.page-heading p,.panel-head p{font-size:14px;line-height:1.6}
+.date-pill,.tag{font-size:13px}
+.stat-card span{font-size:13px}
+.stat-card small{font-size:12px}
+.panel{padding:24px}
+.panel-head h2{font-size:18px}
+.form-grid label,.filters label{font-size:14px;line-height:1.5}
+.form-grid input,.form-grid select,.form-grid textarea,.filters input,.filters select,.compact-select{font-size:15px;line-height:1.5}
+.form-grid select:disabled{background:#f4f4f5;color:#777;cursor:not-allowed}
+.btn{font-size:14px}
+table{font-size:13px}
+.panel-foot{font-size:12px;line-height:1.5;color:#666}
+.quick-action b{font-size:14px}
+.quick-action small{font-size:12px}
+.notice{font-size:13px;line-height:1.6}
+.site-footer{font-size:13px}
+.site-footer strong{font-size:14px}
+.panel,.stat-card{box-shadow:0 2px 10px rgba(20,30,50,.045)}
+th{font-size:12px;color:#555}
+td{font-size:13px}
+.status{font-size:12px}
+.form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus,.filters input:focus,.filters select:focus{border-color:#c90010;box-shadow:0 0 0 3px rgba(219,0,17,.12);outline:none}
+.form-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:#555;font-size:14px;font-weight:600;line-height:1.5}
+.add-option-row{display:flex;align-items:center;gap:7px;min-width:0}
+.form-grid .add-option-row input{height:40px;min-height:40px;min-width:0;flex:1;padding:0 10px;font-size:13px}
+.btn.add-option{flex:0 0 auto;min-height:40px;padding:7px 10px;font-size:12px;white-space:nowrap}
+.form-field select:disabled,.add-option-row input:disabled,.btn:disabled{background:#f4f4f5;color:#777;cursor:not-allowed}
+@media(max-width:760px){.brand-logo{width:46px;height:46px}.brand{justify-content:center}.sidebar .nav-item:not(.selected){display:flex}.topbar{padding:0 10px}.crumb{display:none}.top-actions{flex:1;min-width:0;gap:10px}.searchbox{flex:1;min-width:0}.searchbox input{width:100%;min-width:0}.panel{padding:18px}.page-heading h1{font-size:24px}.page-heading p,.panel-head p{font-size:13px}}
