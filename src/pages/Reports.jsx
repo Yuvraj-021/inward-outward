@@ -92,7 +92,7 @@ export default function Reports({ mode, user }) {
       <div className="print-official-header print-only">
         <h2>{user?.officeName || 'आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य'}</h2>
         <p>
-          {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2026)} · {title}
+          {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2027)} · {title}
         </p>
       </div>
       <div className="panel-head">

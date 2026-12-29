@@ -14,7 +14,7 @@ export default function Header({ user, remindersDueCount = 0 }) {
         <b>/</b>
         <span>{user?.regionName || 'नाशिक'}</span>
         <b>/</b>
-        <strong>वर्ष {toMarathiDigits(user?.activeYear || 2026)}</strong>
+        <strong>वर्ष {toMarathiDigits(user?.activeYear || 2027)}</strong>
       </div>
       <div className="top-actions">
         <div className="searchbox">

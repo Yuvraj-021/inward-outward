@@ -47,7 +47,7 @@ export default function Sidebar({ user, onLogout, remindersDueCount = 0 }) {
         <div>
           <b>{user?.officeName || 'आदिवासी विकास विभाग'}</b>
           <small>
-            {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2026)}
+            {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2027)}
           </small>
         </div>
       </div>

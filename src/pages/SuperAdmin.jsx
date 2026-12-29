@@ -46,12 +46,12 @@ export default function SuperAdmin() {
   const [regionForm, setRegionForm] = useState({
     officeName: '',
     regionName: '',
-    year: 2026,
+    year: 2027,
   });
 
   const [yearForm, setYearForm] = useState({
     regionId: '',
-    year: 2027,
+    year: 2028,
     setActive: true,
   });
 
@@ -67,7 +67,7 @@ export default function SuperAdmin() {
   const [backupFilters, setBackupFilters] = useState({
     period: 'MONTHLY',
     regionId: '',
-    year: 2026,
+    year: 2027,
     month: new Date().getMonth() + 1,
   });
   const [backupData, setBackupData] = useState(null);
@@ -113,9 +113,9 @@ export default function SuperAdmin() {
       const created = await adminApi.createRegion({
         officeName: regionForm.officeName.trim(),
         regionName: regionForm.regionName.trim(),
-        year: Number(regionForm.year) || 2026,
+        year: Number(regionForm.year) || 2027,
       });
-      setRegionForm({ officeName: '', regionName: '', year: 2026 });
+      setRegionForm({ officeName: '', regionName: '', year: 2027 });
       showStatus(
         `नवीन क्षेत्र तयार झाले: ${created.regionName} (${created.officeName}) — वर्ष ${toMarathiDigits(created.activeYear)}.`,
         'success',
@@ -646,7 +646,7 @@ export default function SuperAdmin() {
                   value={backupFilters.year}
                   onChange={(e) => setBackupFilters((c) => ({ ...c, year: Number(e.target.value) }))}
                 >
-                  {(regions.find((r) => r.id === backupFilters.regionId)?.years || [2026]).map((y) => (
+                  {(regions.find((r) => r.id === backupFilters.regionId)?.years || [2027]).map((y) => (
                     <option key={y} value={y}>{toMarathiDigits(y)}</option>
                   ))}
                 </select>

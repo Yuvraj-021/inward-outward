@@ -202,7 +202,7 @@ export default function Karyasan({ user, onRemindersChange }) {
             <img src={departmentLogo} alt={user?.officeName || 'महाराष्ट्र शासन'} className="karyasan-reg-logo" />
             <div>
               <div className="karyasan-reg-org">
-                {user?.officeName || 'आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य'}, {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2026)}
+                {user?.officeName || 'आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य'}, {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2027)}
               </div>
               <h2>{user?.subKaryasan || user?.karyasan || selectedLetter.karyasan} रजिस्टर</h2>
             </div>

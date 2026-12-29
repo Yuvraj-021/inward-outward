@@ -9,8 +9,8 @@ const DEFAULT_REGIONS = [
     id: 'nashik',
     officeName: 'आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य',
     regionName: 'नाशिक',
-    activeYear: 2026,
-    years: [2026],
+    activeYear: 2027,
+    years: [2027],
   },
 ];
 
