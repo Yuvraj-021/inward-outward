@@ -8,9 +8,9 @@ import { formatMarathiDate, toMarathiDigits } from '../utils/marathi';
 const STATUS_LABEL = {
   PENDING: 'प्रलंबित',
   APPROVED: 'निकाली',
-  REJECTED: 'नामंजूर',
-  RETURNED: 'परत पाठविले',
-  DISPATCHED: 'जावक पूर्ण',
+  REJECTED: 'निकाली',
+  RETURNED: 'निकाली',
+  DISPATCHED: 'निकाली',
 };
 
 const URGENCY_LABEL = {
@@ -59,7 +59,10 @@ export default function Reports({ mode, user }) {
     const query = q.trim().toLowerCase();
     return rows.filter((r) => {
       if (karyasanFilter !== 'ALL' && r.karyasan !== karyasanFilter) return false;
-      if (!isReminders && statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+      if (!isReminders && statusFilter !== 'ALL') {
+        const isPending = r.status === 'PENDING';
+        if (statusFilter === 'PENDING' ? !isPending : isPending) return false;
+      }
       const dateValue = isReminders ? r.reminderDate : r.receivedDate;
       if (fromDate && dateValue && dateValue < fromDate) return false;
       if (toDate && dateValue && dateValue > toDate) return false;
@@ -82,7 +85,7 @@ export default function Reports({ mode, user }) {
       ? 'प्रलंबित पत्रांची यादी'
       : mode === 'reminders'
         ? 'स्मरणपत्र यादी'
-        : 'शिल्लक प्रस्ताव अहवाल';
+        : 'शिल्लक पत्र अहवाल';
 
   return (
     <section className="panel report-panel">
@@ -138,9 +141,6 @@ export default function Reports({ mode, user }) {
               <option value="ALL">सर्व स्थिती</option>
               <option value="PENDING">प्रलंबित</option>
               <option value="APPROVED">निकाली</option>
-              <option value="REJECTED">नामंजूर</option>
-              <option value="RETURNED">परत पाठविले</option>
-              <option value="DISPATCHED">जावक पूर्ण</option>
             </select>
           </label>
         )}
@@ -216,11 +216,7 @@ export default function Reports({ mode, user }) {
                     <td>
                       <span
                         className={`status ${
-                          r.status === 'PENDING'
-                            ? 'pending'
-                            : r.status === 'APPROVED'
-                              ? 'done'
-                              : 'progress-status'
+                          r.status === 'PENDING' ? 'pending' : 'done'
                         }`}
                       >
                         {STATUS_LABEL[r.status] || r.status}

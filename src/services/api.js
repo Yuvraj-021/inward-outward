@@ -54,10 +54,10 @@ export const authApi = {
     const qs = search.toString();
     return api(`/auth/users${qs ? `?${qs}` : ''}`);
   },
-  login: (username, password, regionId) =>
+  login: (username, password, regionId, subKaryasan) =>
     api('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password, regionId }),
+      body: JSON.stringify({ username, password, regionId, subKaryasan: subKaryasan || null }),
     }),
   me: () => api('/auth/me'),
   logout: () => api('/auth/logout', { method: 'POST' }),

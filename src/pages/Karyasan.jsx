@@ -19,16 +19,14 @@ import { formatMarathiDate, getTodayLocalDate, toMarathiDigits } from '../utils/
 const STATUS_OPTIONS = [
   { value: 'PENDING', label: 'प्रलंबित' },
   { value: 'APPROVED', label: 'निकाली' },
-  { value: 'REJECTED', label: 'नामंजूर' },
-  { value: 'RETURNED', label: 'परत पाठविले' },
 ];
 
 const STATUS_LABEL = {
   PENDING: 'प्रलंबित',
   APPROVED: 'निकाली',
-  REJECTED: 'नामंजूर',
-  RETURNED: 'परत पाठविले',
-  DISPATCHED: 'जावक पूर्ण',
+  REJECTED: 'निकाली',
+  RETURNED: 'निकाली',
+  DISPATCHED: 'निकाली',
 };
 
 function makeEmptyAction(status = 'PENDING') {
@@ -92,7 +90,9 @@ export default function Karyasan({ user, onRemindersChange }) {
     const q = searchQuery.trim().toLowerCase();
     return rows.filter((row) => {
       const matchesSub = subFilter === 'ALL' || row.karyasan === subFilter;
-      const matchesStatus = statusFilter === 'ALL' || row.status === statusFilter;
+      const matchesStatus =
+        statusFilter === 'ALL' ||
+        (statusFilter === 'PENDING' ? row.status === 'PENDING' : row.status !== 'PENDING');
       if (!matchesSub || !matchesStatus) return false;
       if (!q) return true;
       return [
@@ -204,7 +204,7 @@ export default function Karyasan({ user, onRemindersChange }) {
               <div className="karyasan-reg-org">
                 {user?.officeName || 'आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य'}, {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2026)}
               </div>
-              <h2>{user?.karyasan || selectedLetter.karyasan} रजिस्टर</h2>
+              <h2>{user?.subKaryasan || user?.karyasan || selectedLetter.karyasan} रजिस्टर</h2>
             </div>
             <span className="tag">
               पत्र {toMarathiDigits(activeIndex + 1)} / {toMarathiDigits(visible.length)}
@@ -437,7 +437,7 @@ export default function Karyasan({ user, onRemindersChange }) {
         <section className="panel">
           <div className="panel-head">
             <div>
-              <h2>{user?.karyasan || 'कार्यासन'} कडे प्राप्त पत्रे</h2>
+              <h2>{user?.subKaryasan || user?.karyasan || 'कार्यासन'} कडे प्राप्त पत्रे</h2>
               <p>कोणत्याही पत्रावर क्लिक करून रजिस्टर फॉर्म उघडा आणि कार्यवाही व स्मरणपत्र नोंदवा.</p>
             </div>
             <div className="karyasan-filter-row">
@@ -516,11 +516,7 @@ export default function Karyasan({ user, onRemindersChange }) {
                     <td>
                       <span
                         className={`status ${
-                          r.status === 'APPROVED'
-                            ? 'done'
-                            : r.status === 'PENDING'
-                              ? 'pending'
-                              : 'progress-status'
+                          r.status === 'PENDING' ? 'pending' : 'done'
                         }`}
                       >
                         {STATUS_LABEL[r.status] || r.status}

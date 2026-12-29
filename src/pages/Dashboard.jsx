@@ -23,6 +23,7 @@ const EMPTY_DASHBOARD = {
 export default function Dashboard({ user, onRemindersChange }) {
   const [data, setData] = useState(EMPTY_DASHBOARD);
   const isKaryasan = user?.role === 'KARYASAN';
+  const karyasanLabel = user?.subKaryasan || user?.karyasan;
 
   useEffect(() => {
     correspondenceApi
@@ -37,6 +38,10 @@ export default function Dashboard({ user, onRemindersChange }) {
   const navigate = (target) => {
     window.dispatchEvent(new CustomEvent('navigate', { detail: target }));
   };
+  const completedCount = (data.byKaryasan || []).reduce(
+    (total, row) => total + (row.approved || 0) + (row.other || 0),
+    0,
+  );
 
   return (
     <>
@@ -58,7 +63,7 @@ export default function Dashboard({ user, onRemindersChange }) {
           <div>
             <span>{isKaryasan ? 'एकूण प्राप्त पत्रे' : 'एकूण आवक पत्रे'}</span>
             <strong>{toMarathiDigits(data.totalInward || 0)}</strong>
-            <small>{isKaryasan ? user.karyasan : 'नोंदणीकृत पत्रे'}</small>
+            <small>{isKaryasan ? karyasanLabel : 'नोंदणीकृत पत्रे'}</small>
           </div>
         </div>
         {isKaryasan ? (
@@ -91,8 +96,8 @@ export default function Dashboard({ user, onRemindersChange }) {
         <div className="stat-card">
           <div className="stat-icon green"><TaskAlt /></div>
           <div>
-            <span>पूर्ण झालेली पत्रे</span>
-            <strong>{toMarathiDigits(data.completed || 0)}</strong>
+            <span>निकाली पत्रे</span>
+            <strong>{toMarathiDigits(completedCount)}</strong>
             <small>कार्यवाही पूर्ण</small>
           </div>
         </div>
@@ -102,10 +107,12 @@ export default function Dashboard({ user, onRemindersChange }) {
         <section className="panel">
           <div className="panel-head">
             <div>
-              <h2>{isKaryasan ? 'उप-कार्यासननिहाय आढावा' : 'कार्यासननिहाय प्रगती'}</h2>
+              <h2>{isKaryasan ? (user?.subKaryasan ? `${karyasanLabel} आढावा` : 'उप-कार्यासननिहाय आढावा') : 'कार्यासननिहाय प्रगती'}</h2>
               <p>
                 {isKaryasan
-                  ? `${user.karyasan} अंतर्गत सर्व उप-कार्यासनांचा सारांश`
+                  ? (user?.subKaryasan
+                    ? `${karyasanLabel} कडील पत्रांचा सारांश`
+                    : `${karyasanLabel} अंतर्गत सर्व उप-कार्यासनांचा सारांश`)
                   : 'प्रत्येक कार्यासनाकडे असलेल्या पत्रांचा आढावा'}
               </p>
             </div>
@@ -119,22 +126,20 @@ export default function Dashboard({ user, onRemindersChange }) {
                   <th>एकूण</th>
                   <th>प्रलंबित</th>
                   <th>निकाली</th>
-                  <th>उर्वरित</th>
                   <th>प्रगती</th>
                 </tr>
               </thead>
               <tbody>
                 {(data.byKaryasan || []).map((r) => {
-                  const total = r.total ?? (r.pending || 0) + (r.approved || 0) + (r.other || 0);
-                  const remaining = r.other ?? Math.max(0, total - (r.pending || 0) - (r.approved || 0));
-                  const pct = total > 0 ? Math.round(((r.approved || 0) / total) * 100) : 0;
+                  const closed = (r.approved || 0) + (r.other || 0);
+                  const total = r.total ?? (r.pending || 0) + closed;
+                  const pct = total > 0 ? Math.round((closed / total) * 100) : 0;
                   return (
                     <tr key={r.name}>
                       <td><b>{r.name}</b></td>
                       <td>{toMarathiDigits(total)}</td>
                       <td><span className="number-badge amber-text">{toMarathiDigits(r.pending || 0)}</span></td>
-                      <td><span className="number-badge green-text">{toMarathiDigits(r.approved || 0)}</span></td>
-                      <td><span className="number-badge slate-text">{toMarathiDigits(remaining)}</span></td>
+                      <td><span className="number-badge green-text">{toMarathiDigits(closed)}</span></td>
                       <td>
                         <div className="progress">
                           <i style={{ width: `${pct}%` }} />
@@ -145,7 +150,7 @@ export default function Dashboard({ user, onRemindersChange }) {
                 })}
                 {!(data.byKaryasan || []).length && (
                   <tr>
-                    <td colSpan="6">अद्याप कोणतीही पत्रे उपलब्ध नाहीत.</td>
+                    <td colSpan="5">अद्याप कोणतीही पत्रे उपलब्ध नाहीत.</td>
                   </tr>
                 )}
               </tbody>
@@ -190,7 +195,7 @@ export default function Dashboard({ user, onRemindersChange }) {
           </button>
           <button className="quick-action" onClick={() => navigate('reports')}>
             <div className="quick-icon"><TaskAlt /></div>
-            <span><b>शिल्लक प्रस्ताव अहवाल</b><small>सर्व पत्रांची सद्यस्थिती पहा</small></span>
+            <span><b>शिल्लक पत्र अहवाल</b><small>सर्व पत्रांची सद्यस्थिती पहा</small></span>
             <ArrowForward />
           </button>
         </section>

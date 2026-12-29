@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { KeyboardArrowDown, ArrowBack } from '@mui/icons-material';
 import { authApi } from '../services/api';
 import { toMarathiDigits } from '../utils/marathi';
 import departmentLogo from '../../logo.jpg';
@@ -14,7 +15,6 @@ const DEFAULT_REGIONS = [
 ];
 
 const DEFAULT_USERS = [
-  { username: 'superadmin', role: 'SUPER_ADMIN', displayName: 'सुपर अॅडमिन (Super Admin)', karyasan: null },
   { username: 'inward', role: 'INWARD', displayName: 'आवक विभाग (Inward)', karyasan: null },
   { username: 'outward', role: 'OUTWARD', displayName: 'जावक विभाग (Outward)', karyasan: null },
   { username: 'karyasan1', role: 'KARYASAN', displayName: 'कार्यासन क्र. १', karyasan: 'कार्यासन क्र. १' },
@@ -27,7 +27,14 @@ const DEFAULT_USERS = [
   { username: 'karyasan8', role: 'KARYASAN', displayName: 'कार्यासन क्र. ८', karyasan: 'कार्यासन क्र. ८' },
   { username: 'karyasan9', role: 'KARYASAN', displayName: 'कार्यासन क्र. ९', karyasan: 'कार्यासन क्र. ९' },
   { username: 'karyasan10', role: 'KARYASAN', displayName: 'कार्यासन क्र. १०', karyasan: 'कार्यासन क्र. १०' },
+  { username: 'karyasan11', role: 'KARYASAN', displayName: 'कार्यासन क्र. ११', karyasan: 'कार्यासन क्र. ११' },
+  { username: 'karyasan12', role: 'KARYASAN', displayName: 'कार्यासन क्र. १२', karyasan: 'कार्यासन क्र. १२' },
+  { username: 'karyasan13', role: 'KARYASAN', displayName: 'कार्यासन क्र. १३', karyasan: 'कार्यासन क्र. १३' },
+  { username: 'karyasan14', role: 'KARYASAN', displayName: 'कार्यासन क्र. १४', karyasan: 'कार्यासन क्र. १४' },
+  { username: 'karyasan15', role: 'KARYASAN', displayName: 'कार्यासन क्र. १५', karyasan: 'कार्यासन क्र. १५' },
 ];
+
+const SUB_KARYASAN_NUMBERS = Array.from({ length: 15 }, (_, i) => i + 1);
 
 function WarliArtwork() {
   const ringCount = 24;
@@ -143,18 +150,34 @@ function WarliArtwork() {
   );
 }
 
-export default function Login({ onLoginSuccess }) {
+export default function Login({ onLoginSuccess, adminOnly = false }) {
   const [regions, setRegions] = useState(DEFAULT_REGIONS);
   const [selectedRegionId, setSelectedRegionId] = useState(DEFAULT_REGIONS[0].id);
+  const [regionMenuOpen, setRegionMenuOpen] = useState(false);
   const [users, setUsers] = useState(DEFAULT_USERS);
   const [selectedUser, setSelectedUser] = useState('inward');
-  const [username, setUsername] = useState('inward');
+  const [subKaryasan, setSubKaryasan] = useState('');
+  const [username, setUsername] = useState(adminOnly ? 'superadmin' : 'inward');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const regionMenuRef = useRef(null);
 
+  const isAdminMode = adminOnly;
   const currentRegion = regions.find((r) => r.id === selectedRegionId) || regions[0];
+  const selectedUserObj = users.find((u) => u.username === selectedUser);
+  const isKaryasanSelected = !isAdminMode && selectedUserObj?.role === 'KARYASAN';
+
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (regionMenuRef.current && !regionMenuRef.current.contains(event.target)) {
+        setRegionMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
 
   useEffect(() => {
     authApi
@@ -175,21 +198,33 @@ export default function Login({ onLoginSuccess }) {
       .users(selectedRegionId)
       .then((list) => {
         if (Array.isArray(list) && list.length) {
-          setUsers(list);
-          const preferred = list.find((u) => u.username === 'inward') || list[0];
-          setSelectedUser(preferred.username);
-          setUsername(preferred.username);
+          const officeUsers = list.filter((u) => u.role !== 'SUPER_ADMIN');
+          setUsers(officeUsers);
+          if (!isAdminMode && officeUsers.length) {
+            const preferred =
+              officeUsers.find((u) => u.role === 'INWARD') || officeUsers[0];
+            setSelectedUser(preferred.username);
+            setUsername(preferred.username);
+          }
         }
       })
       .catch(() => {
         // Keep default user list when backend isn't reachable yet
       });
-  }, [selectedRegionId]);
+  }, [selectedRegionId, isAdminMode]);
 
   function handleSelectUser(event) {
     const nextUsername = event.target.value;
     setSelectedUser(nextUsername);
     setUsername(nextUsername);
+    setSubKaryasan('');
+    setError('');
+  }
+
+  function handleSwitchRegion(regionId) {
+    setSelectedRegionId(regionId);
+    setRegionMenuOpen(false);
+    setSubKaryasan('');
     setError('');
   }
 
@@ -198,7 +233,12 @@ export default function Login({ onLoginSuccess }) {
     setError('');
     setSubmitting(true);
     try {
-      const response = await authApi.login(username.trim(), password, selectedRegionId);
+      const response = await authApi.login(
+        username.trim(),
+        password,
+        selectedRegionId,
+        isKaryasanSelected ? subKaryasan : '',
+      );
       onLoginSuccess(response);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'लॉगिन अयशस्वी झाले.');
@@ -212,9 +252,44 @@ export default function Login({ onLoginSuccess }) {
       <header className="login-topbar">
         <div className="login-brand">
           <img src={departmentLogo} alt={currentRegion.officeName} className="login-logo" />
-          <div>
+          <div className="login-brand-info" ref={regionMenuRef}>
             <strong>{currentRegion.officeName}</strong>
-            <span>{currentRegion.regionName} · वर्ष {toMarathiDigits(currentRegion.activeYear)}</span>
+            <button
+              type="button"
+              className="login-region-trigger"
+              onClick={() => setRegionMenuOpen((prev) => !prev)}
+              aria-expanded={regionMenuOpen}
+              aria-haspopup="listbox"
+              title="क्षेत्र / कार्यालय बदला"
+            >
+              <span>
+                {currentRegion.regionName} · वर्ष {toMarathiDigits(currentRegion.activeYear)}
+              </span>
+              <KeyboardArrowDown
+                fontSize="small"
+                className={`region-chevron ${regionMenuOpen ? 'open' : ''}`}
+              />
+            </button>
+
+            {regionMenuOpen && (
+              <div className="login-region-dropdown" role="listbox" aria-label="क्षेत्र / कार्यालय निवडा">
+                {regions.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    role="option"
+                    aria-selected={r.id === selectedRegionId}
+                    className={`login-region-option ${r.id === selectedRegionId ? 'active' : ''}`}
+                    onClick={() => handleSwitchRegion(r.id)}
+                  >
+                    <b>{r.regionName}</b>
+                    <small>
+                      {r.officeName} · वर्ष {toMarathiDigits(r.activeYear)}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -231,50 +306,56 @@ export default function Login({ onLoginSuccess }) {
 
         <section className="login-form-panel">
           <div className="login-card">
-            <h2>लॉगिन करा</h2>
-            <p className="login-subtitle">पुढे जाण्यासाठी आपला वापरकर्ता निवडा आणि नोंदणीकृत पासवर्ड वापरा.</p>
+            <h2>{isAdminMode ? 'सुपर अॅडमिन लॉगिन' : 'लॉगिन करा'}</h2>
+            <p className="login-subtitle">
+              {isAdminMode
+                ? 'प्रशासन पॅनेलसाठी सुपर अॅडमिन आयडी आणि पासवर्ड वापरा.'
+                : 'पुढे जाण्यासाठी आपला वापरकर्ता निवडा आणि नोंदणीकृत पासवर्ड वापरा.'}
+            </p>
 
             <form onSubmit={handleSubmit}>
-              <div className="login-region-year-row">
+              {!isAdminMode && (
+                <div className="login-user-year-row">
+                  <label className="login-field">
+                    वापरकर्ता निवडा
+                    <select value={selectedUser} onChange={handleSelectUser}>
+                      {users.map((u) => (
+                        <option key={u.username} value={u.username}>
+                          {u.displayName}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="login-field login-year-field">
+                    वर्ष
+                    <input
+                      type="text"
+                      readOnly
+                      className="readonly-field"
+                      value={toMarathiDigits(currentRegion.activeYear)}
+                      aria-readonly="true"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {isKaryasanSelected && selectedUserObj?.karyasan && (
                 <label className="login-field">
-                  क्षेत्र / कार्यालय
-                  <select
-                    value={selectedRegionId}
-                    onChange={(e) => {
-                      setSelectedRegionId(e.target.value);
-                      setError('');
-                    }}
-                  >
-                    {regions.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.regionName} — {r.officeName}
-                      </option>
-                    ))}
+                  उप-कार्यासन निवडा
+                  <select value={subKaryasan} onChange={(e) => setSubKaryasan(e.target.value)}>
+                    <option value="">सर्व उप-कार्यासने (प्रमुख)</option>
+                    {SUB_KARYASAN_NUMBERS.map((num) => {
+                      const label = `${selectedUserObj.karyasan} (${toMarathiDigits(num)})`;
+                      return (
+                        <option key={num} value={label}>
+                          {label}
+                        </option>
+                      );
+                    })}
                   </select>
                 </label>
-
-                <label className="login-field login-year-field">
-                  वर्ष
-                  <input
-                    type="text"
-                    readOnly
-                    className="readonly-field"
-                    value={toMarathiDigits(currentRegion.activeYear)}
-                    aria-readonly="true"
-                  />
-                </label>
-              </div>
-
-              <label className="login-field">
-                वापरकर्ता निवडा
-                <select value={selectedUser} onChange={handleSelectUser}>
-                  {users.map((u) => (
-                    <option key={u.username} value={u.username}>
-                      {u.displayName}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              )}
 
               <label className="login-field">
                 वापरकर्ता आयडी
@@ -284,12 +365,16 @@ export default function Login({ onLoginSuccess }) {
                   value={username}
                   onChange={(e) => {
                     setUsername(e.target.value);
-                    const matched = users.find((u) => u.username === e.target.value.trim().toLowerCase());
-                    if (matched) setSelectedUser(matched.username);
+                    if (!isAdminMode) {
+                      const matched = users.find(
+                        (u) => u.username === e.target.value.trim().toLowerCase(),
+                      );
+                      if (matched) setSelectedUser(matched.username);
+                    }
                   }}
                   required
                   autoComplete="username"
-                  placeholder="उदा. inward, outward, karyasan1"
+                  placeholder={isAdminMode ? 'superadmin' : 'उदा. inward, outward, karyasan1'}
                 />
               </label>
 
@@ -322,7 +407,12 @@ export default function Login({ onLoginSuccess }) {
               </button>
 
               <div className="login-help-note">
-                आपला पासवर्ड कोणालाही सांगू नका.
+                <span>आपला पासवर्ड कोणालाही सांगू नका.</span>
+                {isAdminMode && (
+                  <a className="login-admin-link" href="/">
+                    <ArrowBack fontSize="inherit" /> कार्यालयीन लॉगिनवर परत जा
+                  </a>
+                )}
               </div>
             </form>
           </div>

@@ -12,7 +12,7 @@
 - आवक / जावक नोंदणी फॉर्म
 - कार्यासन व्यवस्थापन सूची with API-backed approve/forward actions
 - पत्राचा संपूर्ण इतिहास आणि प्रत्येक कार्यासनाचा ACTIVE / READ_ONLY प्रवेश इतिहास
-- शिल्लक प्रस्ताव, प्रलंबित व स्मरणपत्र अहवाल
+- शिल्लक पत्र, प्रलंबित व स्मरणपत्र अहवाल
 - A4 landscape print stylesheet, repeated table headers, row-break protection
 - API client Spring Boot backend शी जोडण्यासाठी तयार
 

@@ -24,9 +24,9 @@ const ROLE_LABEL = {
 const STATUS_LABEL = {
   PENDING: 'प्रलंबित',
   APPROVED: 'निकाली',
-  REJECTED: 'नामंजूर',
-  RETURNED: 'परत पाठविले',
-  DISPATCHED: 'जावक पूर्ण',
+  REJECTED: 'निकाली',
+  RETURNED: 'निकाली',
+  DISPATCHED: 'निकाली',
 };
 
 const MONTHS = [
@@ -273,11 +273,11 @@ export default function SuperAdmin() {
             <div className="stat-card">
               <div className="stat-icon green"><CheckCircle /></div>
               <div>
-                <span>निकाली / उर्वरित</span>
+                <span>निकाली</span>
                 <strong>
-                  {toMarathiDigits(summary.approved || 0)} / {toMarathiDigits(summary.other || 0)}
+                  {toMarathiDigits((summary.approved || 0) + (summary.other || 0))}
                 </strong>
-                <small>पूर्ण व इतर पत्रे</small>
+                <small>प्रलंबित नसलेली सर्व पत्रे</small>
               </div>
             </div>
           </div>
@@ -286,7 +286,7 @@ export default function SuperAdmin() {
             <div className="panel-head">
               <div>
                 <h2>क्षेत्रनिहाय व वर्षनिहाय आढावा</h2>
-                <p>प्रत्येक क्षेत्र → वर्ष → आवक/जावक/प्रलंबित/निकाली/उर्वरित स्थिती.</p>
+                <p>प्रत्येक क्षेत्र → वर्ष → आवक/जावक/प्रलंबित/निकाली स्थिती.</p>
               </div>
               <span className="tag">एकूण {toMarathiDigits((summary.byRegion || []).length)} क्षेत्रे</span>
             </div>
@@ -302,7 +302,6 @@ export default function SuperAdmin() {
                     <th>जावक</th>
                     <th>प्रलंबित</th>
                     <th>निकाली</th>
-                    <th>उर्वरित</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -315,8 +314,7 @@ export default function SuperAdmin() {
                       <td>{toMarathiDigits(r.totalInward || 0)}</td>
                       <td>{toMarathiDigits(r.totalOutward || 0)}</td>
                       <td><span className="number-badge amber-text">{toMarathiDigits(r.pending || 0)}</span></td>
-                      <td><span className="number-badge green-text">{toMarathiDigits(r.approved || 0)}</span></td>
-                      <td><span className="number-badge slate-text">{toMarathiDigits(r.other || 0)}</span></td>
+                      <td><span className="number-badge green-text">{toMarathiDigits((r.approved || 0) + (r.other || 0))}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -693,8 +691,7 @@ export default function SuperAdmin() {
                 <div><b>एकूण आवक:</b> {toMarathiDigits(backupData.inwardCount || 0)}</div>
                 <div><b>एकूण जावक:</b> {toMarathiDigits(backupData.outwardCount || 0)}</div>
                 <div><b>प्रलंबित:</b> {toMarathiDigits(backupData.pendingCount || 0)}</div>
-                <div><b>निकाली:</b> {toMarathiDigits(backupData.approvedCount || 0)}</div>
-                <div><b>उर्वरित:</b> {toMarathiDigits(backupData.otherCount || 0)}</div>
+                <div><b>निकाली:</b> {toMarathiDigits((backupData.approvedCount || 0) + (backupData.otherCount || 0))}</div>
               </div>
 
               <h3>आवक नोंदवही बॅकअप</h3>

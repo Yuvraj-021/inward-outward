@@ -87,7 +87,10 @@ export default function App() {
 
   useEffect(() => {
     if (user) {
+      document.title = `${user.officeName} · ${user.regionName} (${toMarathiDigits(user.activeYear)})`;
       refreshRemindersCount();
+    } else {
+      document.title = 'कार्यालयीन पत्रव्यवहार प्रणाली';
     }
   }, [user, active, refreshRemindersCount]);
 
@@ -131,16 +134,22 @@ export default function App() {
   }
 
   if (!user) {
-    return <Login onLoginSuccess={handleLoginSuccess} />;
+    const path = window.location.pathname.replace(/\/+$/, '');
+    const isAdminRoute =
+      path === '/superadmin' ||
+      path === '/admin-login' ||
+      path === '/superadmin/admin-login';
+    return <Login onLoginSuccess={handleLoginSuccess} adminOnly={isAdminRoute} />;
   }
 
   const effectiveTab = isTabAllowed(user.role, active) ? active : 'dashboard';
 
+  const karyasanLabel = user.subKaryasan || user.karyasan || 'कार्यासन';
   const titles = {
-    dashboard: user.role === 'KARYASAN' ? `${user.karyasan} आढावा` : 'कार्यालयीन आढावा',
+    dashboard: user.role === 'KARYASAN' ? `${karyasanLabel} आढावा` : 'कार्यालयीन आढावा',
     admin: 'सुपर अॅडमिन पॅनेल',
     inward: 'आवक नोंदवही',
-    karyasan: `${user.karyasan || 'कार्यासन'} रजिस्टर`,
+    karyasan: `${karyasanLabel} रजिस्टर`,
     outward: 'जावक नोंदवही',
     pending: 'प्रलंबित यादी',
     reminders: 'स्मरणपत्र यादी',
@@ -183,7 +192,13 @@ export default function App() {
         </div>
 
         <footer className="site-footer">
-          <strong>D-soft Technology</strong>
+          <div className="footer-left">
+            <strong>D-soft Technology</strong>
+            <span className="footer-divider">•</span>
+            <span className="footer-copyright-inline">
+              Copyright © {user.activeYear} D-soft Technology. All rights reserved.
+            </span>
+          </div>
           <div className="footer-contact">
             <a href="tel:8888668502">8888668502</a>
             <span>/</span>

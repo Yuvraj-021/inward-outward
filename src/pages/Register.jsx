@@ -12,7 +12,7 @@ import { correspondenceApi } from '../services/api';
 import IndicInput from '../components/IndicInput';
 
 const marathiDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
-const officeNumbers = Array.from({ length: 10 }, (_, index) => index + 1);
+const officeNumbers = Array.from({ length: 15 }, (_, index) => index + 1);
 const defaultSenderOptions = ['मानवी हक्क आयोग', 'आयुक्तालय'];
 const defaultKaryasanOptions = officeNumbers.map(
   (number) => `कार्यासन क्र. ${toMarathiDigits(number)}`,
@@ -156,7 +156,7 @@ export default function Register({ type }) {
         editingId ? current : { ...current, serialNumber: serial, receivedDate: today },
       );
     } catch {
-      const fallback = inward ? '१' : `जावक/${today.slice(0, 4)}/00001`;
+      const fallback = '१';
       setNextSerial(fallback);
       setForm((current) =>
         editingId ? current : { ...current, serialNumber: fallback, receivedDate: today },
