@@ -32,7 +32,7 @@ export default function Header({ user, remindersDueCount = 0 }) {
             <span className="notif-dot">{toMarathiDigits(remindersDueCount)}</span>
           )}
         </button>
-        <div className="avatar red" title={user?.displayName || ''}>
+        <div className="avatar red" title={toMarathiDigits(user?.displayName || '')}>
           {initial}
         </div>
       </div>

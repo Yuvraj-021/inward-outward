@@ -204,7 +204,7 @@ export default function Karyasan({ user, onRemindersChange }) {
               <div className="karyasan-reg-org">
                 {user?.officeName || 'आदिवासी विकास आयुक्तालय, महाराष्ट्र राज्य'}, {user?.regionName || 'नाशिक'} · वर्ष {toMarathiDigits(user?.activeYear || 2027)}
               </div>
-              <h2>{user?.subKaryasan || user?.karyasan || selectedLetter.karyasan} रजिस्टर</h2>
+              <h2>{toMarathiDigits(user?.subKaryasan || user?.karyasan || selectedLetter.karyasan)} रजिस्टर</h2>
             </div>
             <span className="tag">
               पत्र {toMarathiDigits(activeIndex + 1)} / {toMarathiDigits(visible.length)}
@@ -264,7 +264,7 @@ export default function Karyasan({ user, onRemindersChange }) {
                   type="text"
                   readOnly
                   className="readonly-field"
-                  value={selectedLetter.karyasan || ''}
+                  value={toMarathiDigits(selectedLetter.karyasan || '')}
                 />
               </label>
               <label>
@@ -437,7 +437,7 @@ export default function Karyasan({ user, onRemindersChange }) {
         <section className="panel">
           <div className="panel-head">
             <div>
-              <h2>{user?.subKaryasan || user?.karyasan || 'कार्यासन'} कडे प्राप्त पत्रे</h2>
+              <h2>{toMarathiDigits(user?.subKaryasan || user?.karyasan || 'कार्यासन')} कडे प्राप्त पत्रे</h2>
               <p>कोणत्याही पत्रावर क्लिक करून रजिस्टर फॉर्म उघडा आणि कार्यवाही व स्मरणपत्र नोंदवा.</p>
             </div>
             <div className="karyasan-filter-row">
@@ -449,7 +449,7 @@ export default function Karyasan({ user, onRemindersChange }) {
                 <option value="ALL">सर्व उप-कार्यासने</option>
                 {subKaryasanOptions.map((opt) => (
                   <option key={opt} value={opt}>
-                    {opt}
+                    {toMarathiDigits(opt)}
                   </option>
                 ))}
               </select>
@@ -511,7 +511,7 @@ export default function Karyasan({ user, onRemindersChange }) {
                     <td>{formatMarathiDate(r.receivedDate)}</td>
                     <td>{toMarathiDigits(r.letterNumber)}</td>
                     <td>{r.sender}</td>
-                    <td>{r.karyasan}</td>
+                    <td>{toMarathiDigits(r.karyasan)}</td>
                     <td className="subject-cell">{r.subject}</td>
                     <td>
                       <span
@@ -587,7 +587,7 @@ export default function Karyasan({ user, onRemindersChange }) {
             <div className="history-list">
               {access.map((a) => (
                 <div className="history-item" key={a.id}>
-                  <b>{a.karyasan}</b>
+                  <b>{toMarathiDigits(a.karyasan)}</b>
                   <span
                     className={`status ${
                       a.accessLevel === 'ACTIVE' ? 'done' : 'progress-status'
@@ -605,7 +605,7 @@ export default function Karyasan({ user, onRemindersChange }) {
                 <div className="history-item" key={h.id}>
                   <b>{h.eventType}</b>
                   <small>
-                    {h.fromKaryasan || '—'} → {h.toKaryasan || '—'}
+                    {toMarathiDigits(h.fromKaryasan || '—')} → {toMarathiDigits(h.toKaryasan || '—')}
                   </small>
                   <span>{h.remarks || h.decision || 'नोंद'}</span>
                   <small>

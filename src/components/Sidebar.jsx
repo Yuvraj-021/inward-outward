@@ -73,7 +73,7 @@ export default function Sidebar({ user, onLogout, remindersDueCount = 0 }) {
         <div className="user-chip">
           <div className="avatar">{initial}</div>
           <div>
-            <b>{user?.displayName || 'कार्यालय वापरकर्ता'}</b>
+            <b>{toMarathiDigits(user?.displayName || 'कार्यालय वापरकर्ता')}</b>
             <small>{roleLabel}</small>
           </div>
         </div>

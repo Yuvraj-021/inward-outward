@@ -15,23 +15,30 @@ const DEFAULT_REGIONS = [
 ];
 
 const DEFAULT_USERS = [
-  { username: 'inward', role: 'INWARD', displayName: 'आवक विभाग (Inward)', karyasan: null },
-  { username: 'outward', role: 'OUTWARD', displayName: 'जावक विभाग (Outward)', karyasan: null },
-  { username: 'karyasan1', role: 'KARYASAN', displayName: 'कार्यासन क्र. १', karyasan: 'कार्यासन क्र. १' },
-  { username: 'karyasan2', role: 'KARYASAN', displayName: 'कार्यासन क्र. २', karyasan: 'कार्यासन क्र. २' },
-  { username: 'karyasan3', role: 'KARYASAN', displayName: 'कार्यासन क्र. ३', karyasan: 'कार्यासन क्र. ३' },
-  { username: 'karyasan4', role: 'KARYASAN', displayName: 'कार्यासन क्र. ४', karyasan: 'कार्यासन क्र. ४' },
-  { username: 'karyasan5', role: 'KARYASAN', displayName: 'कार्यासन क्र. ५', karyasan: 'कार्यासन क्र. ५' },
-  { username: 'karyasan6', role: 'KARYASAN', displayName: 'कार्यासन क्र. ६', karyasan: 'कार्यासन क्र. ६' },
-  { username: 'karyasan7', role: 'KARYASAN', displayName: 'कार्यासन क्र. ७', karyasan: 'कार्यासन क्र. ७' },
-  { username: 'karyasan8', role: 'KARYASAN', displayName: 'कार्यासन क्र. ८', karyasan: 'कार्यासन क्र. ८' },
-  { username: 'karyasan9', role: 'KARYASAN', displayName: 'कार्यासन क्र. ९', karyasan: 'कार्यासन क्र. ९' },
-  { username: 'karyasan10', role: 'KARYASAN', displayName: 'कार्यासन क्र. १०', karyasan: 'कार्यासन क्र. १०' },
-  { username: 'karyasan11', role: 'KARYASAN', displayName: 'कार्यासन क्र. ११', karyasan: 'कार्यासन क्र. ११' },
-  { username: 'karyasan12', role: 'KARYASAN', displayName: 'कार्यासन क्र. १२', karyasan: 'कार्यासन क्र. १२' },
-  { username: 'karyasan13', role: 'KARYASAN', displayName: 'कार्यासन क्र. १३', karyasan: 'कार्यासन क्र. १३' },
-  { username: 'karyasan14', role: 'KARYASAN', displayName: 'कार्यासन क्र. १४', karyasan: 'कार्यासन क्र. १४' },
-  { username: 'karyasan15', role: 'KARYASAN', displayName: 'कार्यासन क्र. १५', karyasan: 'कार्यासन क्र. १५' },
+  { username: 'nashik-101-inward', role: 'INWARD', displayName: 'आवक विभाग', karyasan: null },
+  { username: 'nashik-101-outward', role: 'OUTWARD', displayName: 'जावक विभाग', karyasan: null },
+  ...Array.from({ length: 15 }, (_, headIndex) => {
+    const headId = headIndex + 1;
+    const head = `कार्यासन क्र. ${toMarathiDigits(headId)}`;
+    return [
+      {
+        username: `nashik-101-karyasan${headId}`,
+        role: 'KARYASAN',
+        displayName: head,
+        karyasan: head,
+      },
+      ...Array.from({ length: 15 }, (_, subIndex) => {
+        const subKaryasan = `${head} (${toMarathiDigits(subIndex + 1)})`;
+        return {
+          username: `nashik-101-karyasan${headId}(${subIndex + 1})`,
+          role: 'KARYASAN',
+          displayName: subKaryasan,
+          karyasan: head,
+          subKaryasan,
+        };
+      }),
+    ];
+  }).flat(),
 ];
 
 const SUB_KARYASAN_NUMBERS = Array.from({ length: 15 }, (_, i) => i + 1);
@@ -155,10 +162,10 @@ export default function Login({ onLoginSuccess, adminOnly = false }) {
   const [selectedRegionId, setSelectedRegionId] = useState(DEFAULT_REGIONS[0].id);
   const [regionMenuOpen, setRegionMenuOpen] = useState(false);
   const [users, setUsers] = useState(DEFAULT_USERS);
-  const [selectedUser, setSelectedUser] = useState('inward');
+  const [selectedUser, setSelectedUser] = useState(adminOnly ? 'superadmin' : 'nashik-101-inward');
   const [subKaryasan, setSubKaryasan] = useState('');
-  const [username, setUsername] = useState(adminOnly ? 'superadmin' : 'inward');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState(adminOnly ? 'superadmin' : 'nashik-101-inward');
+  const [password, setPassword] = useState(adminOnly ? 'superadmin' : 'nashik-101-inward');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -168,6 +175,7 @@ export default function Login({ onLoginSuccess, adminOnly = false }) {
   const currentRegion = regions.find((r) => r.id === selectedRegionId) || regions[0];
   const selectedUserObj = users.find((u) => u.username === selectedUser);
   const isKaryasanSelected = !isAdminMode && selectedUserObj?.role === 'KARYASAN';
+  const isSubKaryasanSelected = Boolean(selectedUserObj?.subKaryasan);
 
   useEffect(() => {
     function handleOutsideClick(event) {
@@ -205,6 +213,7 @@ export default function Login({ onLoginSuccess, adminOnly = false }) {
               officeUsers.find((u) => u.role === 'INWARD') || officeUsers[0];
             setSelectedUser(preferred.username);
             setUsername(preferred.username);
+            setPassword(preferred.username);
           }
         }
       })
@@ -217,6 +226,7 @@ export default function Login({ onLoginSuccess, adminOnly = false }) {
     const nextUsername = event.target.value;
     setSelectedUser(nextUsername);
     setUsername(nextUsername);
+    setPassword(nextUsername);
     setSubKaryasan('');
     setError('');
   }
@@ -321,7 +331,7 @@ export default function Login({ onLoginSuccess, adminOnly = false }) {
                     <select value={selectedUser} onChange={handleSelectUser}>
                       {users.map((u) => (
                         <option key={u.username} value={u.username}>
-                          {u.displayName}
+                          {toMarathiDigits(u.displayName)}
                         </option>
                       ))}
                     </select>
@@ -340,16 +350,16 @@ export default function Login({ onLoginSuccess, adminOnly = false }) {
                 </div>
               )}
 
-              {isKaryasanSelected && selectedUserObj?.karyasan && (
+              {isKaryasanSelected && selectedUserObj?.karyasan && !isSubKaryasanSelected && (
                 <label className="login-field">
                   उप-कार्यासन निवडा
                   <select value={subKaryasan} onChange={(e) => setSubKaryasan(e.target.value)}>
                     <option value="">सर्व उप-कार्यासने (प्रमुख)</option>
                     {SUB_KARYASAN_NUMBERS.map((num) => {
-                      const label = `${selectedUserObj.karyasan} (${toMarathiDigits(num)})`;
+                      const value = `${selectedUserObj.karyasan} (${toMarathiDigits(num)})`;
                       return (
-                        <option key={num} value={label}>
-                          {label}
+                        <option key={num} value={value}>
+                          {toMarathiDigits(value)}
                         </option>
                       );
                     })}
@@ -364,17 +374,20 @@ export default function Login({ onLoginSuccess, adminOnly = false }) {
                   name="username"
                   value={username}
                   onChange={(e) => {
-                    setUsername(e.target.value);
+                    const enteredUsername = e.target.value.trim();
+                    const matchedUser = users.find(
+                      (u) => u.username.toLowerCase() === enteredUsername.toLowerCase(),
+                    );
+                    const nextUsername = matchedUser?.username || enteredUsername.toLowerCase();
+                    setUsername(nextUsername);
+                    setPassword(nextUsername);
                     if (!isAdminMode) {
-                      const matched = users.find(
-                        (u) => u.username === e.target.value.trim().toLowerCase(),
-                      );
-                      if (matched) setSelectedUser(matched.username);
+                      setSelectedUser(matchedUser?.username || '');
                     }
                   }}
                   required
                   autoComplete="username"
-                  placeholder={isAdminMode ? 'superadmin' : 'उदा. inward, outward, karyasan1'}
+                  placeholder={isAdminMode ? 'superadmin' : 'उदा. nashik-101-inward'}
                 />
               </label>
 
@@ -385,7 +398,7 @@ export default function Login({ onLoginSuccess, adminOnly = false }) {
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    readOnly
                     required
                     autoComplete="current-password"
                     placeholder="पासवर्ड लिहा"

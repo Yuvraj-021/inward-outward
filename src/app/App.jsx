@@ -144,7 +144,7 @@ export default function App() {
 
   const effectiveTab = isTabAllowed(user.role, active) ? active : 'dashboard';
 
-  const karyasanLabel = user.subKaryasan || user.karyasan || 'कार्यासन';
+  const karyasanLabel = toMarathiDigits(user.subKaryasan || user.karyasan || 'कार्यासन');
   const titles = {
     dashboard: user.role === 'KARYASAN' ? `${karyasanLabel} आढावा` : 'कार्यालयीन आढावा',
     admin: 'सुपर अॅडमिन पॅनेल',

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   MoveToInbox,
   Send,
@@ -7,9 +7,11 @@ import {
   ArrowForward,
   TrendingUp,
   NotificationsActive,
+  ExpandLess,
+  ExpandMore,
 } from '@mui/icons-material';
 import { correspondenceApi } from '../services/api';
-import { toMarathiDigits } from '../utils/marathi';
+import { formatMarathiDate, toMarathiDigits } from '../utils/marathi';
 
 const EMPTY_DASHBOARD = {
   totalInward: 0,
@@ -20,8 +22,22 @@ const EMPTY_DASHBOARD = {
   byKaryasan: [],
 };
 
+function belongsToKaryasan(letterKaryasan, selectedKaryasan) {
+  if (!letterKaryasan || !selectedKaryasan) return false;
+  return (
+    letterKaryasan === selectedKaryasan ||
+    letterKaryasan.startsWith(`${selectedKaryasan} (`) ||
+    letterKaryasan.startsWith(`${selectedKaryasan} /`)
+  );
+}
+
 export default function Dashboard({ user, onRemindersChange }) {
   const [data, setData] = useState(EMPTY_DASHBOARD);
+  const [selectedKaryasan, setSelectedKaryasan] = useState('');
+  const [karyasanLetters, setKaryasanLetters] = useState([]);
+  const [lettersLoading, setLettersLoading] = useState(false);
+  const [lettersError, setLettersError] = useState('');
+  const lettersRequestId = useRef(0);
   const isKaryasan = user?.role === 'KARYASAN';
   const karyasanLabel = user?.subKaryasan || user?.karyasan;
 
@@ -35,9 +51,59 @@ export default function Dashboard({ user, onRemindersChange }) {
       .catch(() => {});
   }, [user, onRemindersChange]);
 
+  useEffect(() => () => {
+    lettersRequestId.current += 1;
+  }, []);
+
   const navigate = (target) => {
     window.dispatchEvent(new CustomEvent('navigate', { detail: target }));
   };
+
+  async function toggleKaryasanLetters(karyasan) {
+    const requestId = ++lettersRequestId.current;
+    if (selectedKaryasan === karyasan) {
+      setSelectedKaryasan('');
+      setKaryasanLetters([]);
+      setLettersError('');
+      setLettersLoading(false);
+      return;
+    }
+
+    setSelectedKaryasan(karyasan);
+    setKaryasanLetters([]);
+    setLettersError('');
+    setLettersLoading(true);
+    try {
+      const letters = await correspondenceApi.list('INWARD');
+      if (!Array.isArray(letters)) {
+        throw new Error('पत्रांची माहिती अपेक्षित स्वरूपात मिळाली नाही.');
+      }
+      if (requestId === lettersRequestId.current) {
+        setKaryasanLetters(
+          letters.filter((letter) =>
+            belongsToKaryasan(letter.karyasan, karyasan),
+          ),
+        );
+      }
+    } catch (error) {
+      if (requestId === lettersRequestId.current) {
+        setLettersError(error.message || 'पत्रांची माहिती लोड करता आली नाही.');
+      }
+    } finally {
+      if (requestId === lettersRequestId.current) {
+        setLettersLoading(false);
+      }
+    }
+  }
+
+  function closeKaryasanLetters() {
+    lettersRequestId.current += 1;
+    setSelectedKaryasan('');
+    setKaryasanLetters([]);
+    setLettersError('');
+    setLettersLoading(false);
+  }
+
   const completedCount = (data.byKaryasan || []).reduce(
     (total, row) => total + (row.approved || 0) + (row.other || 0),
     0,
@@ -63,7 +129,7 @@ export default function Dashboard({ user, onRemindersChange }) {
           <div>
             <span>{isKaryasan ? 'एकूण प्राप्त पत्रे' : 'एकूण आवक पत्रे'}</span>
             <strong>{toMarathiDigits(data.totalInward || 0)}</strong>
-            <small>{isKaryasan ? karyasanLabel : 'नोंदणीकृत पत्रे'}</small>
+            <small>{isKaryasan ? toMarathiDigits(karyasanLabel) : 'नोंदणीकृत पत्रे'}</small>
           </div>
         </div>
         {isKaryasan ? (
@@ -107,12 +173,12 @@ export default function Dashboard({ user, onRemindersChange }) {
         <section className="panel">
           <div className="panel-head">
             <div>
-              <h2>{isKaryasan ? (user?.subKaryasan ? `${karyasanLabel} आढावा` : 'उप-कार्यासननिहाय आढावा') : 'कार्यासननिहाय प्रगती'}</h2>
+              <h2>{isKaryasan ? (user?.subKaryasan ? `${toMarathiDigits(karyasanLabel)} आढावा` : 'उप-कार्यासननिहाय आढावा') : 'कार्यासननिहाय प्रगती'}</h2>
               <p>
                 {isKaryasan
                   ? (user?.subKaryasan
-                    ? `${karyasanLabel} कडील पत्रांचा सारांश`
-                    : `${karyasanLabel} अंतर्गत सर्व उप-कार्यासनांचा सारांश`)
+                    ? `${toMarathiDigits(karyasanLabel)} कडील पत्रांचा सारांश`
+                    : `${toMarathiDigits(karyasanLabel)} अंतर्गत सर्व उप-कार्यासनांचा सारांश`)
                   : 'प्रत्येक कार्यासनाकडे असलेल्या पत्रांचा आढावा'}
               </p>
             </div>
@@ -134,18 +200,83 @@ export default function Dashboard({ user, onRemindersChange }) {
                   const closed = (r.approved || 0) + (r.other || 0);
                   const total = r.total ?? (r.pending || 0) + closed;
                   const pct = total > 0 ? Math.round((closed / total) * 100) : 0;
+                  const isSelected = selectedKaryasan === r.name;
                   return (
-                    <tr key={r.name}>
-                      <td><b>{r.name}</b></td>
-                      <td>{toMarathiDigits(total)}</td>
-                      <td><span className="number-badge amber-text">{toMarathiDigits(r.pending || 0)}</span></td>
-                      <td><span className="number-badge green-text">{toMarathiDigits(closed)}</span></td>
-                      <td>
-                        <div className="progress">
-                          <i style={{ width: `${pct}%` }} />
-                        </div>
-                      </td>
-                    </tr>
+                    <Fragment key={r.name}>
+                      <tr>
+                        <td>
+                          <button
+                            type="button"
+                            className="dashboard-karyasan-trigger"
+                            aria-expanded={isSelected}
+                            onClick={() => toggleKaryasanLetters(r.name)}
+                          >
+                            <b>{toMarathiDigits(r.name)}</b>
+                            {isSelected ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
+                          </button>
+                        </td>
+                        <td>{toMarathiDigits(total)}</td>
+                        <td><span className="number-badge amber-text">{toMarathiDigits(r.pending || 0)}</span></td>
+                        <td><span className="number-badge green-text">{toMarathiDigits(closed)}</span></td>
+                        <td>
+                          <div className="progress">
+                            <i style={{ width: `${pct}%` }} />
+                          </div>
+                        </td>
+                      </tr>
+                      {isSelected && (
+                        <tr className="dashboard-karyasan-expanded-row">
+                          <td colSpan="5">
+                            <div className="dashboard-karyasan-details">
+                              <div className="dashboard-karyasan-details-header">
+                                <div>
+                                  <h3>{toMarathiDigits(selectedKaryasan)} — पत्रे</h3>
+                                  <p>प्रत्येक पत्र कोणत्या उप-कार्यासनाकडे आहे ते येथे दिसेल.</p>
+                                </div>
+                                <button type="button" className="btn secondary" onClick={closeKaryasanLetters}>
+                                  बंद करा
+                                </button>
+                              </div>
+                              {lettersError ? (
+                                <div className="dashboard-karyasan-empty error">{lettersError}</div>
+                              ) : lettersLoading ? (
+                                <div className="dashboard-karyasan-empty">पत्रांची माहिती लोड होत आहे…</div>
+                              ) : (
+                                <>
+                                  <div className="dashboard-karyasan-letter-row header">
+                                    <b>आवक क्रमांक</b>
+                                    <b>उप-कार्यासन</b>
+                                    <b>पत्र क्रमांक</b>
+                                    <b>विषय</b>
+                                    <b>आवक दिनांक</b>
+                                    <b>स्थिती</b>
+                                  </div>
+                                  {karyasanLetters.map((letter) => (
+                                    <div className="dashboard-karyasan-letter-row" key={letter.id}>
+                                      <b>{toMarathiDigits(letter.serialNumber)}</b>
+                                      <span>{toMarathiDigits(letter.karyasan)}</span>
+                                      <span>{toMarathiDigits(letter.letterNumber)}</span>
+                                      <span className="dashboard-karyasan-subject">{letter.subject}</span>
+                                      <span>{formatMarathiDate(letter.receivedDate)}</span>
+                                      <span>
+                                        <span className={`status ${letter.status === 'PENDING' ? 'pending' : 'done'}`}>
+                                          {letter.status === 'PENDING' ? 'प्रलंबित' : 'निकाली'}
+                                        </span>
+                                      </span>
+                                    </div>
+                                  ))}
+                                  {!karyasanLetters.length && (
+                                    <div className="dashboard-karyasan-empty">
+                                      या कार्यासनासाठी पत्रे उपलब्ध नाहीत.
+                                    </div>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                   );
                 })}
                 {!(data.byKaryasan || []).length && (

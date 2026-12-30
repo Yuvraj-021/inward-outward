@@ -57,7 +57,6 @@ export default function SuperAdmin() {
 
   const [userForm, setUserForm] = useState({
     username: '',
-    password: '',
     role: 'INWARD',
     displayName: '',
     karyasan: '',
@@ -162,7 +161,7 @@ export default function SuperAdmin() {
     try {
       const saved = await adminApi.upsertUser({
         username: userForm.username.trim(),
-        password: userForm.password,
+        password: userForm.username.trim(),
         role: userForm.role,
         displayName: userForm.displayName.trim(),
         karyasan: userForm.role === 'KARYASAN' ? userForm.karyasan.trim() : null,
@@ -171,7 +170,6 @@ export default function SuperAdmin() {
       setUserForm((cur) => ({
         ...cur,
         username: '',
-        password: '',
         displayName: '',
         karyasan: '',
       }));
@@ -487,18 +485,16 @@ export default function SuperAdmin() {
                   type="text"
                   required
                   value={userForm.username}
-                  onChange={(e) => setUserForm((c) => ({ ...c, username: e.target.value }))}
-                  placeholder="उदा. dhule_inward"
+                  onChange={(e) => setUserForm((c) => ({ ...c, username: e.target.value.toLowerCase() }))}
+                  placeholder="उदा. nashik-101-inward"
                 />
               </label>
               <label>
-                पासवर्ड <em>*</em>
+                पासवर्ड (वापरकर्ता आयडीसारखाच)
                 <input
-                  type="text"
-                  required
-                  value={userForm.password}
-                  onChange={(e) => setUserForm((c) => ({ ...c, password: e.target.value }))}
-                  placeholder="पासवर्ड"
+                  type="password"
+                  readOnly
+                  value={userForm.username}
                 />
               </label>
               <label>
@@ -531,7 +527,7 @@ export default function SuperAdmin() {
                 <IndicInput
                   type="text"
                   required
-                  value={userForm.displayName}
+                  value={toMarathiDigits(userForm.displayName)}
                   onChange={(e) => setUserForm((c) => ({ ...c, displayName: e.target.value }))}
                   placeholder="उदा. आवक विभाग (धुळे)"
                 />
@@ -542,7 +538,7 @@ export default function SuperAdmin() {
                   <IndicInput
                     type="text"
                     required
-                    value={userForm.karyasan}
+                    value={toMarathiDigits(userForm.karyasan)}
                     onChange={(e) => setUserForm((c) => ({ ...c, karyasan: e.target.value }))}
                     placeholder="उदा. कार्यासन क्र. १"
                   />
@@ -587,7 +583,7 @@ export default function SuperAdmin() {
                     <tr key={u.username}>
                       <td><b>{u.username}</b></td>
                       <td>{showPasswords ? <code>{u.password}</code> : '••••••••'}</td>
-                      <td>{u.displayName}</td>
+                      <td>{toMarathiDigits(u.displayName)}</td>
                       <td>{ROLE_LABEL[u.role] || u.role}</td>
                       <td>{regionLabelById(u.regionId)}</td>
                     </tr>
@@ -719,7 +715,7 @@ export default function SuperAdmin() {
                         <td>{formatMarathiDate(l.letterDate)}</td>
                         <td>{l.sender}</td>
                         <td>{l.letterType}</td>
-                        <td>{l.karyasan}</td>
+                        <td>{toMarathiDigits(l.karyasan)}</td>
                         <td>{l.subject}</td>
                         <td>{STATUS_LABEL[l.status] || l.status}</td>
                       </tr>
@@ -755,7 +751,7 @@ export default function SuperAdmin() {
                         <td>{formatMarathiDate(l.letterDate)}</td>
                         <td>{l.sender}</td>
                         <td>{l.letterType}</td>
-                        <td>{l.karyasan}</td>
+                        <td>{toMarathiDigits(l.karyasan)}</td>
                         <td>{l.subject}</td>
                       </tr>
                     ))}

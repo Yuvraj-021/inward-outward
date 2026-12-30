@@ -498,7 +498,7 @@ export default function Register({ type }) {
               <input
                 lang="mr"
                 name="letterNumber"
-                value={form.letterNumber}
+                value={toMarathiDigits(form.letterNumber)}
                 onChange={update}
                 required
                 maxLength="80"
@@ -599,7 +599,7 @@ export default function Register({ type }) {
                 >
                   <option value="">कार्यासन निवडा</option>
                   {karyasanOptions.map((option) => (
-                    <option key={option} value={option}>{option}</option>
+                    <option key={option} value={option}>{toMarathiDigits(option)}</option>
                   ))}
                 </select>
                 <button
@@ -619,7 +619,7 @@ export default function Register({ type }) {
                     name="newKaryasanOption"
                     aria-label="नवीन कार्यासन"
                     ref={(element) => { optionInputs.current.karyasan = element; }}
-                    value={newOptionValue.karyasan}
+                    value={toMarathiDigits(newOptionValue.karyasan)}
                     onChange={(e) => setNewOptionValue((cur) => ({ ...cur, karyasan: e.target.value }))}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -654,7 +654,7 @@ export default function Register({ type }) {
                 >
                   <option value="">उपकार्यासन निवडा</option>
                   {subOfficeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
+                    <option key={option.value} value={option.value}>{toMarathiDigits(option.label)}</option>
                   ))}
                 </select>
                 <button
@@ -675,7 +675,7 @@ export default function Register({ type }) {
                     name="newUpkaryasanOption"
                     aria-label="नवीन उपकार्यासन"
                     ref={(element) => { optionInputs.current.upkaryasan = element; }}
-                    value={newOptionValue.upkaryasan}
+                    value={toMarathiDigits(newOptionValue.upkaryasan)}
                     onChange={(e) => setNewOptionValue((cur) => ({ ...cur, upkaryasan: e.target.value }))}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -790,7 +790,7 @@ export default function Register({ type }) {
                   <td>{formatMarathiDate(row.letterDate)}</td>
                   <td>{row.sender}</td>
                   <td>{row.letterType}</td>
-                  <td>{row.karyasan}</td>
+                  <td>{toMarathiDigits(row.karyasan)}</td>
                   <td className="subject-cell">{row.subject}</td>
                   <td>
                     <div className="row-actions">

@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { Search, Print, Download, OpenInNew } from '@mui/icons-material';
 import { correspondenceApi } from '../services/api';
 import { setActive, setSelectedLetterId } from '../features/uiSlice';
-import { formatMarathiDate, toMarathiDigits } from '../utils/marathi';
+import { formatMarathiDate, fromMarathiDigits, toMarathiDigits } from '../utils/marathi';
 
 const STATUS_LABEL = {
   PENDING: 'प्रलंबित',
@@ -25,16 +25,24 @@ export default function Reports({ mode, user }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
+  const [serialQuery, setSerialQuery] = useState('');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [receivedFromDate, setReceivedFromDate] = useState('');
+  const [receivedToDate, setReceivedToDate] = useState('');
   const [karyasanFilter, setKaryasanFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState(mode === 'pending' ? 'PENDING' : 'ALL');
 
   const isReminders = mode === 'reminders';
   const isKaryasan = user?.role === 'KARYASAN';
+  const registerName = user?.role === 'OUTWARD' && !isReminders ? 'जावक' : 'आवक';
 
   useEffect(() => {
     setStatusFilter(mode === 'pending' ? 'PENDING' : 'ALL');
+    if (!isReminders) {
+      setReceivedFromDate('');
+      setReceivedToDate('');
+    }
     setLoading(true);
     setError('');
     const promise = isReminders
@@ -56,24 +64,41 @@ export default function Reports({ mode, user }) {
   }, [rows]);
 
   const filtered = useMemo(() => {
-    const query = q.trim().toLowerCase();
+    const normalize = (value) => fromMarathiDigits(value).trim().toLowerCase();
+    const query = normalize(q);
+    const serialSearch = normalize(serialQuery);
     return rows.filter((r) => {
       if (karyasanFilter !== 'ALL' && r.karyasan !== karyasanFilter) return false;
       if (!isReminders && statusFilter !== 'ALL') {
         const isPending = r.status === 'PENDING';
         if (statusFilter === 'PENDING' ? !isPending : isPending) return false;
       }
+      const receivedDate = r.receivedDate || '';
+      if (serialSearch && !normalize(r.serialNumber || '').includes(serialSearch)) return false;
+      if (receivedFromDate && (!receivedDate || receivedDate < receivedFromDate)) return false;
+      if (receivedToDate && (!receivedDate || receivedDate > receivedToDate)) return false;
       const dateValue = isReminders ? r.reminderDate : r.receivedDate;
-      if (fromDate && dateValue && dateValue < fromDate) return false;
-      if (toDate && dateValue && dateValue > toDate) return false;
+      if (fromDate && (!dateValue || dateValue < fromDate)) return false;
+      if (toDate && (!dateValue || dateValue > toDate)) return false;
       if (!query) return true;
-      return [r.serialNumber, r.letterNumber, r.subject, r.karyasan, r.sender, r.remarks]
+      return [r.serialNumber, r.letterNumber, r.receivedDate, r.subject, r.karyasan, r.sender, r.remarks]
         .filter(Boolean)
+        .map(normalize)
         .join(' ')
-        .toLowerCase()
         .includes(query);
     });
-  }, [rows, q, fromDate, toDate, karyasanFilter, statusFilter, isReminders]);
+  }, [
+    rows,
+    q,
+    serialQuery,
+    fromDate,
+    toDate,
+    receivedFromDate,
+    receivedToDate,
+    karyasanFilter,
+    statusFilter,
+    isReminders,
+  ]);
 
   function openInKaryasan(letterId) {
     dispatch(setSelectedLetterId(letterId));
@@ -116,12 +141,42 @@ export default function Reports({ mode, user }) {
 
       <div className="filters">
         <label>
-          दिनांकापासून
+          {isReminders ? 'स्मरणपत्र दिनांकापासून' : `${registerName} दिनांकापासून`}
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
         </label>
         <label>
-          दिनांकापर्यंत
+          {isReminders ? 'स्मरणपत्र दिनांकापर्यंत' : `${registerName} दिनांकापर्यंत`}
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+        </label>
+        {isReminders && (
+          <>
+            <label>
+              आवक दिनांकापासून
+              <input
+                type="date"
+                value={receivedFromDate}
+                onChange={(e) => setReceivedFromDate(e.target.value)}
+              />
+            </label>
+            <label>
+              आवक दिनांकापर्यंत
+              <input
+                type="date"
+                value={receivedToDate}
+                onChange={(e) => setReceivedToDate(e.target.value)}
+              />
+            </label>
+          </>
+        )}
+        <label>
+          {registerName} क्रमांक
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="क्रमांक शोधा"
+            value={serialQuery}
+            onChange={(e) => setSerialQuery(e.target.value)}
+          />
         </label>
         <label>
           कार्यासन
@@ -129,7 +184,7 @@ export default function Reports({ mode, user }) {
             <option value="ALL">सर्व कार्यासने</option>
             {karyasanOptions.map((opt) => (
               <option key={opt} value={opt}>
-                {opt}
+                {toMarathiDigits(opt)}
               </option>
             ))}
           </select>
@@ -150,7 +205,7 @@ export default function Reports({ mode, user }) {
         <div className="searchbox searchbox-wide">
           <Search fontSize="small" />
           <input
-            placeholder="पत्र क्रमांक / विषय / कार्यासन शोधा"
+            placeholder={`${registerName} क्रमांक / पत्र क्रमांक / विषय / कार्यासन शोधा`}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -164,18 +219,19 @@ export default function Reports({ mode, user }) {
         <table>
           <thead>
             <tr>
-              <th>{user?.role === 'OUTWARD' ? 'जावक क्रमांक' : 'आवक क्रमांक'}</th>
+              <th>{registerName} क्रमांक</th>
               <th>विषय</th>
               <th>सध्याचे कार्यासन</th>
               {isReminders ? (
                 <>
                   <th>स्मरणपत्र दिनांक</th>
+                  <th>{registerName} दिनांक</th>
                   <th>तातडी</th>
                 </>
               ) : (
                 <>
                   <th>स्थिती</th>
-                  <th>दिनांक</th>
+                  <th>{registerName} दिनांक</th>
                 </>
               )}
               {isKaryasan && <th>कृती</th>}
@@ -193,10 +249,11 @@ export default function Reports({ mode, user }) {
               >
                 <td><b>{toMarathiDigits(r.serialNumber)}</b></td>
                 <td className="subject-cell">{r.subject}</td>
-                <td>{r.karyasan}</td>
+                <td>{toMarathiDigits(r.karyasan)}</td>
                 {isReminders ? (
                   <>
                     <td>{formatMarathiDate(r.reminderDate)}</td>
+                    <td>{formatMarathiDate(r.receivedDate)}</td>
                     <td>
                       <span
                         className={`status ${
@@ -242,7 +299,7 @@ export default function Reports({ mode, user }) {
             ))}
             {!filtered.length && (
               <tr>
-                <td colSpan={isKaryasan ? 6 : 5}>
+                <td colSpan={isKaryasan ? (isReminders ? 7 : 6) : (isReminders ? 6 : 5)}>
                   {loading ? 'माहिती लोड होत आहे…' : 'नोंदी उपलब्ध नाहीत.'}
                 </td>
               </tr>
